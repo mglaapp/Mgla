@@ -71,6 +71,32 @@ class LinkCheck extends Notifier<LinkVerdict> {
       ref.read(isStartProvider) &&
       ourAccessKey(ref.read(profilesStateProvider)) != null;
 
+  /// How switching on went goes to the site (02-12, link_report.dart). The one reporter lives as
+  /// long as the app: a verdict that did not get through waits for the next try.
+  static final reporter = LinkReporter(
+    send: (key, state) async =>
+        (await request.reportLink(key, state)).isSuccess,
+  );
+
+  void _report(String state) {
+    final key = ourAccessKey(ref.read(profilesStateProvider));
+    if (key != null) unawaited(reporter.offer(key, state));
+  }
+
+  /// «Connect» pressed: told at once, while the network is most likely still direct.
+  void reportStart() => _report(linkReportOn);
+
+  /// The VPN went off: the network is direct again — a verdict stuck in the tunnel goes now.
+  void reportStopped() => Timer(const Duration(seconds: 3), () {
+    unawaited(reporter.flush());
+  });
+
+  String? _leaf(String mainGroup) => computeRealSelectedProxyState(
+    mainGroup,
+    groups: ref.read(groupsProvider),
+    selectedMap: ref.read(currentProfileProvider)?.selectedMap ?? const {},
+  ).proxyName;
+
   Future<void> _refreshStaleProfile() async {
     if (_refreshed) return;
     final groups = ref.read(groupsProvider);
@@ -100,6 +126,7 @@ class LinkCheck extends Notifier<LinkVerdict> {
     }
     if (!_wanted) return;
     _running = true;
+    unawaited(reporter.flush());
     try {
       await _refreshStaleProfile();
       if (!ref.mounted || !_wanted) return;
@@ -149,6 +176,7 @@ class LinkCheck extends Notifier<LinkVerdict> {
       }
       state = shown;
       _announce(before, shown);
+      _report(linkReportState(shown, _leaf(main.name)));
     } catch (e) {
       commonPrint.log('link: check failed: $e', logLevel: LogLevel.warning);
       if (ref.mounted && state.status == LinkStatus.checking) {
@@ -198,13 +226,16 @@ class _ServerLinkManagerState extends ConsumerState<ServerLinkManager> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(isStartProvider, (_, isStart) {
+    ref.listenManual(isStartProvider, (was, isStart) {
       _soon?.cancel();
       _periodic?.cancel();
       if (!isStart) {
         _link.reset();
+        if (was == true) _link.reportStopped();
         return;
       }
+      // Only a real switch-on is «on»: opening the app with the VPN already up is not a press.
+      if (was == false) _link.reportStart();
       _soon = Timer(_settle, () => _link.check());
       _periodic = Timer.periodic(_every, (_) => _link.check(quiet: true));
     }, fireImmediately: true);

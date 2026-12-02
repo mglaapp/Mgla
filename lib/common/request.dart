@@ -445,6 +445,11 @@ class Request {
     parse: TvPoll.fromJson,
   );
 
+  /// Итог включения VPN (02-12, link_report.dart): «on» или итог проверки связи. Только учёт на
+  /// сайте; старый сервер ответит 404 — это отказ, а не сбой, и строка просто не доставлена.
+  Future<Result<bool>> reportLink(String key, String state) =>
+      _api('/link', form: {'key': key, 'state': state}, parse: (data) => true);
+
   Future<Result<bool>> tvConfirm(String key, String code) => _api(
     '/tv/confirm',
     form: {'key': key, 'code': code},
