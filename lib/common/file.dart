@@ -33,7 +33,12 @@ extension FileSystemEntityExt on FileSystemEntity {
     if (!await exists()) {
       return;
     }
-    await delete(recursive: recursive);
+    try {
+      await delete(recursive: recursive);
+    } on PathNotFoundException {
+      // Gone between exists() and delete() (another cleanup, the system clearing the cache):
+      // that is exactly what was asked for — crash group 7, 0.9.15.
+    }
   }
 }
 

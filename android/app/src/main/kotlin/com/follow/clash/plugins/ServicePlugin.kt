@@ -97,9 +97,14 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
+    // Answers when the start is settled: after the notification and VPN prompts and the service
+    // start, false if one of them was refused or failed. Until 0.9.22 it answered true at once, so
+    // the app said "Connected" behind the system VPN prompt and after "Cancel" (emulator 04-12).
     private fun start(result: MethodChannel.Result) {
-        ServiceState.requestStart()
-        result.success(true)
+        val started = ServiceState.requestStart()
+        scope.launch {
+            result.success(runCatching { started.await() }.getOrDefault(false))
+        }
     }
 
     private fun stop(result: MethodChannel.Result) {

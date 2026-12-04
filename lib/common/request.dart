@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -493,6 +494,28 @@ class Request {
 }
 
 final request = Request();
+
+/// The profile name a subscription server sends in `profile-title` (the Clash/mihomo convention):
+/// plain text or `base64:<utf-8 in base64>`. Null when the header is absent or unreadable.
+///
+/// Before 0.9.22 only content-disposition was read, and a profile added by the access key was named
+/// by its numeric id ("387027888815214592") although our server sends `profile-title: Mgla`.
+String? getProfileTitle(String? header) {
+  if (header == null) return null;
+  final value = header.trim();
+  if (value.isEmpty) return null;
+  if (value.toLowerCase().startsWith('base64:')) {
+    try {
+      final decoded = utf8
+          .decode(base64.decode(base64.normalize(value.substring(7).trim())))
+          .trim();
+      return decoded.isEmpty ? null : decoded;
+    } on FormatException {
+      return null;
+    }
+  }
+  return value;
+}
 
 String? getFileNameForDisposition(String? disposition) {
   if (disposition == null) return null;

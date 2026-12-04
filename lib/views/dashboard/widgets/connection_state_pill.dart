@@ -5,7 +5,14 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum _TunnelState { connected, checking, noLink, suspended, disconnected }
+enum _TunnelState {
+  connected,
+  starting,
+  checking,
+  noLink,
+  suspended,
+  disconnected,
+}
 
 /// The answer to the first question a person has: is the tunnel up.
 ///
@@ -18,10 +25,14 @@ class ConnectionStatePill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isStart = ref.watch(isStartProvider);
     final suspend = ref.watch(suspendProvider);
+    final starting = ref.watch(tunnelStartingProvider);
     final verdict = ref.watch(linkCheckProvider);
     final link = verdict.status;
     final state = switch ((isStart, suspend)) {
       (true, true) => _TunnelState.suspended,
+      // Android: the switch is on, the system tunnel is not up yet (VPN prompt, service start).
+      // The link check may already pass through the core alone — it must not say "Connected".
+      (true, false) when starting => _TunnelState.starting,
       (true, false) => switch (link) {
         LinkStatus.checking => _TunnelState.checking,
         LinkStatus.failed => _TunnelState.noLink,
@@ -33,6 +44,7 @@ class ConnectionStatePill extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final color = switch (state) {
       _TunnelState.connected => scheme.primary,
+      _TunnelState.starting => scheme.onSurfaceVariant,
       _TunnelState.checking => scheme.onSurfaceVariant,
       _TunnelState.noLink => scheme.error,
       _TunnelState.suspended => MglaPalette.warn,
@@ -44,6 +56,7 @@ class ConnectionStatePill extends ConsumerWidget {
         verdict.via
             ? appLocalizations.connectedViaBridge
             : appLocalizations.connected,
+      _TunnelState.starting => appLocalizations.connecting,
       _TunnelState.checking => appLocalizations.linkChecking,
       _TunnelState.noLink => appLocalizations.linkFailed,
       _TunnelState.suspended => appLocalizations.suspended,

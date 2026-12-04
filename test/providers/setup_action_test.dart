@@ -83,6 +83,11 @@ class TestSetupAction extends SetupAction {
   Error? coreRunningError;
   int authorizeCalls = 0;
   AuthorizeCode authorizeResult = AuthorizeCode.none;
+  bool systemTunnel = false;
+  bool coreRunningResult = true;
+
+  @override
+  bool get waitsForSystemTunnel => systemTunnel;
 
   @override
   Future<AuthorizeCode> authorizeCore() async {
@@ -102,7 +107,7 @@ class TestSetupAction extends SetupAction {
     if (error != null) {
       throw error;
     }
-    return true;
+    return coreRunningResult;
   }
 
   @override
@@ -191,6 +196,76 @@ void main() {
       await container.read(setupActionProvider.notifier).setRunning(false);
 
       expect(action.coreRunningCalls, [false]);
+    });
+  });
+
+  // 04-12, emulator: "Connected" and a running timer behind the Android VPN prompt, and still
+  // "Connected" after "Cancel". The service now answers when the start is settled.
+  group('Android system tunnel', () {
+    test(
+      'stays "starting" until the service answers, then counts from then',
+      () async {
+        markInitialized();
+        action.systemTunnel = true;
+        action.blockCoreCalls = true;
+
+        final started = container
+            .read(setupActionProvider.notifier)
+            .setRunning(true);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(container.read(tunnelStartingProvider), isTrue);
+        expect(container.read(runTimeProvider), isNotNull);
+
+        action.pendingCoreCalls.single.complete();
+        expect(await started, isTrue);
+
+        expect(container.read(tunnelStartingProvider), isFalse);
+        expect(container.read(runTimeProvider), isNotNull);
+        expect(container.read(runTimeProvider)!, lessThan(1000));
+      },
+    );
+
+    test('a refused VPN prompt turns the switch back off', () async {
+      await AppLocalizations.load(const Locale('en'));
+      markInitialized();
+      action.systemTunnel = true;
+      action.coreRunningResult = false;
+
+      final started = await container
+          .read(setupActionProvider.notifier)
+          .setRunning(true);
+
+      expect(started, isFalse);
+      expect(container.read(tunnelStartingProvider), isFalse);
+      expect(container.read(runTimeProvider), isNull);
+    });
+
+    test('a stop during the prompt clears "starting"', () async {
+      markInitialized();
+      action.systemTunnel = true;
+      action.blockCoreCalls = true;
+
+      unawaited(container.read(setupActionProvider.notifier).setRunning(true));
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(tunnelStartingProvider), isTrue);
+
+      unawaited(container.read(setupActionProvider.notifier).setRunning(false));
+      expect(container.read(tunnelStartingProvider), isFalse);
+      expect(container.read(runTimeProvider), isNull);
+    });
+
+    test('desktop keeps running whatever the listener answers', () async {
+      markInitialized();
+      action.coreRunningResult = false;
+
+      final started = await container
+          .read(setupActionProvider.notifier)
+          .setRunning(true);
+
+      expect(started, isTrue);
+      expect(container.read(tunnelStartingProvider), isFalse);
+      expect(container.read(runTimeProvider), isNotNull);
     });
   });
 

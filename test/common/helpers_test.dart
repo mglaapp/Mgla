@@ -290,6 +290,27 @@ void main() {
     });
   });
 
+  // 04-12: a profile added by the access key was named "387027888815214592" because only
+  // content-disposition was read, while our server sends profile-title: Mgla.
+  group('getProfileTitle', () {
+    test('plain text is the name', () {
+      expect(getProfileTitle('Mgla'), 'Mgla');
+      expect(getProfileTitle('  Mgla  '), 'Mgla');
+    });
+
+    test('base64: carries any language', () {
+      expect(getProfileTitle('base64:0JzQs9C70LA='), 'Мгла');
+      expect(getProfileTitle('BASE64:TWdsYQ'), 'Mgla');
+    });
+
+    test('absent, empty or broken is null, so the next source is used', () {
+      expect(getProfileTitle(null), isNull);
+      expect(getProfileTitle('   '), isNull);
+      expect(getProfileTitle('base64:'), isNull);
+      expect(getProfileTitle('base64:%%%'), isNull);
+    });
+  });
+
   group('getFileNameForDisposition', () {
     test('returns null for null input', () {
       expect(getFileNameForDisposition(null), isNull);

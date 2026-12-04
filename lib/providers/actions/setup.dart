@@ -121,6 +121,9 @@ class SetupAction extends _$SetupAction {
     );
     _latestRunRequest = request;
     _setLocalRunning(running);
+    if (!running) {
+      ref.read(tunnelStartingProvider.notifier).value = false;
+    }
     if (request.initialize) {
       globalState.needInitStatus = false;
     }
@@ -144,15 +147,42 @@ class SetupAction extends _$SetupAction {
       return applied;
     }
 
+    // Android: the switch is already on, but the tunnel comes only after the system VPN prompt and
+    // the service start, and the service now answers when that is settled (ServicePlugin.start).
+    // Until then the dashboard says "Connecting", not "Connected"; a refusal turns the switch back
+    // off instead of leaving a "Connected" app with no tunnel (0.9.21, emulator 04-12).
+    final waitsForTunnel = waitsForSystemTunnel;
+    if (waitsForTunnel) {
+      ref.read(tunnelStartingProvider.notifier).value = true;
+    }
+    final bool started;
     try {
-      await _setCoreRunning(request);
+      started = await _setCoreRunning(request);
     } catch (_) {
+      if (waitsForTunnel && _isCurrent(request)) {
+        ref.read(tunnelStartingProvider.notifier).value = false;
+      }
       _rollbackRunning(request);
       rethrow;
     }
-    if (_isCurrent(request)) {
-      applyProfileDebounce(force: true, silence: true);
+    if (!_isCurrent(request)) {
+      return true;
     }
+    if (waitsForTunnel) {
+      ref.read(tunnelStartingProvider.notifier).value = false;
+      if (!started) {
+        _rollbackRunning(request);
+        dialogs.showNotifier(
+          currentAppLocalizations.vpnNotAllowed,
+          level: MessageLevel.error,
+        );
+        return false;
+      }
+      // The timer counts the tunnel's time, not the time spent on the permission prompt.
+      _startTime = DateTime.now();
+      _updateRunTime();
+    }
+    applyProfileDebounce(force: true, silence: true);
     return true;
   }
 
@@ -173,15 +203,21 @@ class SetupAction extends _$SetupAction {
     return true;
   }
 
-  Future<void> _setCoreRunning(_RunRequest request) {
+  /// Whether a start has to wait for a system tunnel that the person may refuse (Android VPN).
+  @protected
+  bool get waitsForSystemTunnel => system.isAndroid;
+
+  /// False only when the core or the Android service reported that the transition did not happen.
+  /// A request that was overtaken, or a start while suspended, is not a failure.
+  Future<bool> _setCoreRunning(_RunRequest request) {
     return _listenerScheduler.run(() async {
       if (!_isCurrent(request)) {
-        return;
+        return true;
       }
       if (request.running && ref.read(suspendProvider)) {
-        return;
+        return true;
       }
-      await setCoreRunning(request.running);
+      return setCoreRunning(request.running);
     });
   }
 

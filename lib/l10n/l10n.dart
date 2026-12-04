@@ -3990,6 +3990,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Couldn't open this file. Save it to the phone's memory first (not a cloud folder) and pick it again.`
+  String get fileUnreadable {
+    return Intl.message(
+      'Couldn\'t open this file. Save it to the phone\'s memory first (not a cloud folder) and pick it again.',
+      name: 'fileUnreadable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `VPN didn't turn on. Tap the button again and choose "OK" when Android asks.`
+  String get vpnNotAllowed {
+    return Intl.message(
+      'VPN didn\'t turn on. Tap the button again and choose "OK" when Android asks.',
+      name: 'vpnNotAllowed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Prune cache`
   String get pruneCache {
     return Intl.message('Prune cache', name: 'pruneCache', desc: '', args: []);

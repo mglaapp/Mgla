@@ -180,8 +180,12 @@ extension ProfileExtension on Profile {
     final response = await request.getFileResponseForUrl(url);
     final disposition = response.headers.value('content-disposition');
     final userinfo = response.headers.value('subscription-userinfo');
+    // A label equal to the id is the old fallback, not a name the person chose: let the server's
+    // name replace it, so profiles added before 0.9.22 get "Mgla" on their next update.
+    final chosen = label == id.toString() ? null : label;
     return copyWith(
-      label: label.takeFirstValid([
+      label: chosen.takeFirstValid([
+        getProfileTitle(response.headers.value('profile-title')),
         getFileNameForDisposition(disposition),
         id.toString(),
       ]),

@@ -589,6 +589,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage(
       "The file has been modified. Save the changes?",
     ),
+    "fileUnreadable": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t open this file. Save it to the phone\'s memory first (not a cloud folder) and pick it again.",
+    ),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("Find process"),
     "findProcessModeDesc": MessageLookupByLibrary.simpleMessage(
       "Enabling causes some performance loss",
@@ -1491,6 +1494,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Route all system traffic through VpnService automatically",
+    ),
+    "vpnNotAllowed": MessageLookupByLibrary.simpleMessage(
+      "VPN didn\'t turn on. Tap the button again and choose \"OK\" when Android asks.",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage(
       "Changes take effect after restarting the VPN",

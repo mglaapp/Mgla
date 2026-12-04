@@ -32,7 +32,25 @@ class _ScanPageState extends ConsumerState<ScanPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _listenBarcodes();
-    unawaited(controller.start());
+    unawaited(_start());
+  }
+
+  /// Starts the camera unless a start is already under way.
+  ///
+  /// The camera permission prompt sends the app inactive -> resumed while the first start() from
+  /// initState is still running; a second start() then throws controllerInitializing — crash group
+  /// 11, 0.9.20 on Android. The pending start finishes on its own, so the second one is skipped.
+  Future<void> _start() async {
+    if (controller.value.isStarting || controller.value.isRunning) {
+      return;
+    }
+    try {
+      await controller.start();
+    } on MobileScannerException catch (e) {
+      if (e.errorCode != MobileScannerErrorCode.controllerInitializing) {
+        rethrow;
+      }
+    }
   }
 
   void _handleBarcode(BarcodeCapture barcodeCapture) {
@@ -62,7 +80,7 @@ class _ScanPageState extends ConsumerState<ScanPage>
         return;
       case AppLifecycleState.resumed:
         _listenBarcodes();
-        unawaited(controller.start());
+        unawaited(_start());
       case AppLifecycleState.inactive:
         unawaited(_subscription?.cancel());
         _subscription = null;

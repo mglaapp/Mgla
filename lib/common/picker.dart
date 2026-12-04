@@ -3,12 +3,27 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Picker {
+  /// The file the person picked, or null if they closed the picker.
+  ///
+  /// Android's picker answers unknown_path for a file it cannot copy out (a cloud folder, some
+  /// file managers). That is the person's file, not our bug: it becomes a [MessageException] with
+  /// advice, which callers show through globalState.safeRun — crash group 9, 0.9.20.
   Future<PlatformFile?> pickerFile() async {
-    return FilePicker.pickFile(initialDirectory: await appPath.downloadDirPath);
+    try {
+      return await FilePicker.pickFile(
+        initialDirectory: await appPath.downloadDirPath,
+      );
+    } on PlatformException catch (e) {
+      if (e.code == 'unknown_path') {
+        throw MessageException(currentAppLocalizations.fileUnreadable);
+      }
+      rethrow;
+    }
   }
 
   Future<Uri?> saveFile(String fileName, Uint8List bytes) async {

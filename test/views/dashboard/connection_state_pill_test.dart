@@ -36,6 +36,22 @@ StateDot _dot(WidgetTester tester) {
 }
 
 void main() {
+  // 04-12, emulator: "Connected" behind the Android VPN prompt, before the tunnel existed.
+  testWidgets('a start waiting for the system tunnel reads «Connecting»', (
+    tester,
+  ) async {
+    final container = await _pump(tester, runTime: 1000);
+    container.read(tunnelStartingProvider.notifier).value = true;
+    await tester.pump();
+
+    expect(find.text('Connecting...'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
+
+    container.read(tunnelStartingProvider.notifier).value = false;
+    await tester.pump();
+    expect(find.text('Connecting...'), findsNothing);
+  });
+
   testWidgets('running reads as filled dot, a word and the accent colour', (
     tester,
   ) async {

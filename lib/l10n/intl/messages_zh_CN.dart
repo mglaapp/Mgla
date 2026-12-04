@@ -419,6 +419,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "file": MessageLookupByLibrary.simpleMessage("文件"),
     "fileDesc": MessageLookupByLibrary.simpleMessage("直接上传配置文件"),
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage("文件有修改，是否保存修改"),
+    "fileUnreadable": MessageLookupByLibrary.simpleMessage(
+      "无法打开此文件。请先将其保存到手机存储（而不是云端文件夹），然后重新选择。",
+    ),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("查找进程"),
     "findProcessModeDesc": MessageLookupByLibrary.simpleMessage("开启后会有一定性能损耗"),
     "followProfile": MessageLookupByLibrary.simpleMessage("跟随配置"),
@@ -1076,6 +1079,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "通过VpnService自动路由系统所有流量",
+    ),
+    "vpnNotAllowed": MessageLookupByLibrary.simpleMessage(
+      "VPN 未能开启。请再次点击按钮，并在 Android 询问时选择“确定”。",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage("重启VPN后改变生效"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV配置"),

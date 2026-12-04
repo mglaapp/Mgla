@@ -114,7 +114,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _handleImportFormFile() async {
-    final file = await picker.pickerFile();
+    // safeRun: a file the picker cannot open becomes a message, not a crash (picker.pickerFile).
+    final file = await globalState.safeRun(picker.pickerFile);
     if (file == null) {
       return;
     }

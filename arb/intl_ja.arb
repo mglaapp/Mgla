@@ -495,6 +495,8 @@
   "restoreException": "復元エラー",
   "networkException": "ネットワークエラーです。接続を確認してから再試行してください",
   "invalidBackupFile": "無効なバックアップファイル",
+  "fileUnreadable": "このファイルを開けませんでした。クラウドフォルダではなく端末のストレージに保存してから、もう一度選択してください。",
+  "vpnNotAllowed": "VPN がオンになりませんでした。もう一度ボタンを押し、Android の確認で「OK」を選んでください。",
   "pruneCache": "キャッシュを整理",
   "backupAndRestore": "バックアップと復元",
   "backupAndRestoreDesc": "WebDAVまたはファイルでデータを同期します",

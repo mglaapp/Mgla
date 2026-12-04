@@ -495,6 +495,8 @@
   "restoreException": "恢复异常",
   "networkException": "网络异常，请检查连接后重试",
   "invalidBackupFile": "无效备份文件",
+  "fileUnreadable": "无法打开此文件。请先将其保存到手机存储（而不是云端文件夹），然后重新选择。",
+  "vpnNotAllowed": "VPN 未能开启。请再次点击按钮，并在 Android 询问时选择“确定”。",
   "pruneCache": "修剪缓存",
   "backupAndRestore": "备份与恢复",
   "backupAndRestoreDesc": "通过WebDAV或者文件同步数据",

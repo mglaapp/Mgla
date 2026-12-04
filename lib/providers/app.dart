@@ -154,6 +154,17 @@ class RunTime extends _$RunTime with AutoDisposeNotifierMixin {
   }
 }
 
+/// True while a start waits for the system tunnel: on Android the VPN permission prompt and the
+/// service start come after the switch is already on. Until 0.9.22 the dashboard said "Connected"
+/// with a running timer behind the system prompt, and kept saying it after "Cancel".
+@Riverpod(keepAlive: true)
+class TunnelStarting extends _$TunnelStarting with AutoDisposeNotifierMixin {
+  @override
+  bool build() {
+    return false;
+  }
+}
+
 @Riverpod(keepAlive: true)
 class ViewSize extends _$ViewSize with AutoDisposeNotifierMixin {
   @override

@@ -13,10 +13,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Opens [TvLoginView] and turns the key it brings back into a profile.
 Future<void> signInWithPhone(BuildContext context, WidgetRef ref) async {
+  // Read before the await, as in showAccessKeyDialog: the button's widget may be gone when the QR
+  // screen returns, and ref of an unmounted widget throws (crash group 10).
+  final profilesAction = ref.read(profilesActionProvider.notifier);
   final url = await BaseNavigator.push<String>(context, const TvLoginView());
   if (url == null) return;
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(ref.read(profilesActionProvider.notifier).addProfileFormURL(url));
+    unawaited(profilesAction.addProfileFormURL(url));
   });
 }
 

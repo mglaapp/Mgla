@@ -14,6 +14,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Nothing here asks for a URL: the address belongs to the app, the key belongs to the person.
 Future<void> showAccessKeyDialog(BuildContext context, WidgetRef ref) async {
   final appLocalizations = context.appLocalizations;
+  // Taken before the dialog: while it is open the card with the button can be rebuilt away (the
+  // key arrived some other way, the page changed), and ref of an unmounted widget throws — crash
+  // group 10, 0.9.20 on Android and Windows. The provider is keepAlive, so the notifier outlives it.
+  final profilesAction = ref.read(profilesActionProvider.notifier);
   final value = await dialogs.showCommonDialog<String>(
     child: InputDialog(
       autovalidateMode: AutovalidateMode.onUnfocus,
@@ -31,7 +35,7 @@ Future<void> showAccessKeyDialog(BuildContext context, WidgetRef ref) async {
   if (url == null) {
     return;
   }
-  unawaited(ref.read(profilesActionProvider.notifier).addProfileFormURL(url));
+  unawaited(profilesAction.addProfileFormURL(url));
 }
 
 class AccessKeyButton extends ConsumerWidget {

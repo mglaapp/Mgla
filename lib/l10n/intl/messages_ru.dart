@@ -601,6 +601,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage(
       "Файл изменён. Сохранить изменения?",
     ),
+    "fileUnreadable": MessageLookupByLibrary.simpleMessage(
+      "Не удалось открыть файл. Сохраните его в память телефона (не в облачную папку) и выберите снова.",
+    ),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("Поиск процесса"),
     "findProcessModeDesc": MessageLookupByLibrary.simpleMessage(
       "При включении возможна небольшая потеря производительности",
@@ -1535,6 +1538,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "Автоматически направляет весь системный трафик через VpnService",
+    ),
+    "vpnNotAllowed": MessageLookupByLibrary.simpleMessage(
+      "VPN не включился. Нажмите кнопку ещё раз и в запросе Android выберите «ОК».",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage(
       "Изменения вступят в силу после перезапуска VPN",

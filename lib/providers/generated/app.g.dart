@@ -581,6 +581,72 @@ abstract class _$RunTime extends $Notifier<int?> {
   }
 }
 
+/// True while a start waits for the system tunnel: on Android the VPN permission prompt and the
+/// service start come after the switch is already on. Until 0.9.22 the dashboard said "Connected"
+/// with a running timer behind the system prompt, and kept saying it after "Cancel".
+
+@ProviderFor(TunnelStarting)
+final tunnelStartingProvider = TunnelStartingProvider._();
+
+/// True while a start waits for the system tunnel: on Android the VPN permission prompt and the
+/// service start come after the switch is already on. Until 0.9.22 the dashboard said "Connected"
+/// with a running timer behind the system prompt, and kept saying it after "Cancel".
+final class TunnelStartingProvider
+    extends $NotifierProvider<TunnelStarting, bool> {
+  /// True while a start waits for the system tunnel: on Android the VPN permission prompt and the
+  /// service start come after the switch is already on. Until 0.9.22 the dashboard said "Connected"
+  /// with a running timer behind the system prompt, and kept saying it after "Cancel".
+  TunnelStartingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunnelStartingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunnelStartingHash();
+
+  @$internal
+  @override
+  TunnelStarting create() => TunnelStarting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunnelStartingHash() => r'52928a0fc0d16c6c34edb7de21fc626a22a06b60';
+
+/// True while a start waits for the system tunnel: on Android the VPN permission prompt and the
+/// service start come after the switch is already on. Until 0.9.22 the dashboard said "Connected"
+/// with a running timer behind the system prompt, and kept saying it after "Cancel".
+
+abstract class _$TunnelStarting extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ViewSize)
 final viewSizeProvider = ViewSizeProvider._();
 

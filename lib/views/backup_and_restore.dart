@@ -140,7 +140,12 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
   Future<void> _restoreOnLocal(RestoreOption option) async {
     final backupAction = ref.read(backupActionProvider.notifier);
     final appLocalizations = context.appLocalizations;
-    final file = await picker.pickerFile();
+    // safeRun: a file the picker cannot open becomes a message, not a crash (picker.pickerFile).
+    final file = await globalState.safeRun(
+      picker.pickerFile,
+      title: appLocalizations.restore,
+      silence: false,
+    );
     final path = file?.path;
     if (path == null) return;
     await File(path).safeCopy(await appPath.backupFilePath);

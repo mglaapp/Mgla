@@ -480,6 +480,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage(
       "ファイルが変更されています。変更を保存しますか？",
     ),
+    "fileUnreadable": MessageLookupByLibrary.simpleMessage(
+      "このファイルを開けませんでした。クラウドフォルダではなく端末のストレージに保存してから、もう一度選択してください。",
+    ),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("プロセス検出"),
     "findProcessModeDesc": MessageLookupByLibrary.simpleMessage(
       "有効にすると、パフォーマンスが多少低下します",
@@ -1245,6 +1248,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VpnServiceでシステムの全トラフィックを自動的にルーティングします",
+    ),
+    "vpnNotAllowed": MessageLookupByLibrary.simpleMessage(
+      "VPN がオンになりませんでした。もう一度ボタンを押し、Android の確認で「OK」を選んでください。",
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage("変更はVPNの再起動後に有効になります"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV設定"),
