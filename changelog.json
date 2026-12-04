@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.22",
+      "tag": "v0.9.22",
+      "date": "2026-12-04",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "5b46663",
+              "scope": "android",
+              "text": "«Подключено» горит только когда VPN правда включён, профиль называется «Mgla», убраны четыре причины вылетов"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.21",
       "tag": "v0.9.21",
       "date": "2026-12-02",
