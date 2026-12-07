@@ -69,6 +69,48 @@ Future<void> openPayment(
   );
 }
 
+/// Уведомления, закрытые человеком в этом запуске. id меняется со сроком — следующее не спрячется.
+final dismissedNotices = <String>{};
+
+/// Уведомление, которое стоит показать: есть и не закрыто.
+AccountNotice? visibleNotice(AccountStatus? status) {
+  final notice = status?.notice;
+  return notice == null || dismissedNotices.contains(notice.id) ? null : notice;
+}
+
+/// Кнопка тарифа из уведомления (Ф3, 07-12): промокод кнопки закрепляется ДО оплаты — тем же запросом,
+/// что окно промокода; сервер отвечает свежим статусом. Отказ (скидка истекла или уже израсходована)
+/// не обрывает покупку, но и не показывает цену, которой не будет: оплата идёт по полной цене того же
+/// срока из общего списка. Одна дорога для экрана подписки и плитки на главном.
+Future<void> openNoticePlan(
+  BuildContext context,
+  AccountStatus status,
+  NoticeButton button,
+  String accessKey, {
+  Future<Result<AccountStatus>> Function(String key, String code)? redeem,
+}) async {
+  var plan = button.plan;
+  if (plan == null) return;
+  var current = status;
+  final promo = button.promo;
+  if (promo != null) {
+    final result = await (redeem ?? request.redeemPromo)(accessKey, promo);
+    if (!context.mounted) return;
+    if (result.isSuccess) {
+      current = result.data!;
+    } else {
+      final code = plan.code;
+      plan = status.plans.where((p) => p.code == code).firstOrNull;
+      if (plan == null) return complainPayment(context, result.message);
+    }
+  }
+  if (!canPayInApp(current)) {
+    await dialogs.openUrl(accountUrl);
+    return;
+  }
+  await openPayment(context, current, plan, accessKey);
+}
+
 /// Пробный: без телеграма — сперва бот привязки (сервер даёт пробный один на телеграм); платный —
 /// страница платёжки в браузере; бесплатный (10-11) — дни сразу, браузер не нужен. Вызывающий
 /// перечитывает статус после возврата.
@@ -183,6 +225,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   AccountStatus? _status;
   String? _errorCode;
   bool _busy = false;
+  final _plansKey = GlobalKey();
 
   @override
   void initState() {
@@ -230,6 +273,117 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     if (!mounted) return;
     setState(() => _busy = false);
     await _load();
+  }
+
+  Future<void> _openNotice(AccountStatus status, NoticeButton button) async {
+    if (button.showsPlans) {
+      final target = _plansKey.currentContext;
+      if (target != null) {
+        await Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 300),
+        );
+      }
+      return;
+    }
+    final key = _key;
+    if (key == null) return;
+    setState(() => _busy = true);
+    await openNoticePlan(
+      context,
+      status,
+      button,
+      key,
+      redeem: widget.redeemPromo,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await _load();
+  }
+
+  /// Баннер над сроком: заголовок, пояснение и тарифы кнопками «название — цена» во всю ширину.
+  Widget _buildNotice(AccountStatus status, AccountNotice notice) {
+    final scheme = context.colorScheme;
+    final off = notice.kind == 'off';
+    final body = notice.body;
+    return CommonCard(
+      key: const ValueKey('account-notice'),
+      type: CommonCardType.filled,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, right: 12),
+                  child: Icon(
+                    off ? Icons.power_off_outlined : Icons.timer_outlined,
+                    color: off ? scheme.error : MglaPalette.warn,
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      notice.title,
+                      style: context.textTheme.titleMedium?.toBold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.appLocalizations.close,
+                  onPressed: () {
+                    dismissedNotices.add(notice.id);
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            if (body.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  body,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            for (final (i, button) in notice.buttons.indexed)
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 8),
+                child: button.showsPlans
+                    ? TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _openNotice(status, button),
+                        child: Text(button.text),
+                      )
+                    : i == 0
+                    ? FilledButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _openNotice(status, button),
+                        child: Text(button.text, textAlign: TextAlign.center),
+                      )
+                    : FilledButton.tonal(
+                        onPressed: _busy
+                            ? null
+                            : () => _openNotice(status, button),
+                        child: Text(button.text, textAlign: TextAlign.center),
+                      ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _startTrial(TrialOffer trial) async {
@@ -345,9 +499,14 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     final quota = status.quotaGb;
     final used = status.usedGb;
     final trial = status.trial;
+    final notice = visibleNotice(status);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (notice != null) ...[
+          _buildNotice(status, notice),
+          const SizedBox(height: 12),
+        ],
         generateSectionV3(
           title: status.active ? l.accessPaidUntil : l.accessNotPaid,
           items: [
@@ -381,28 +540,32 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           ],
         ),
         const SizedBox(height: 12),
-        generateSectionV3(
-          title: status.active ? l.renewSubscription : l.getSubscription,
-          items: [
-            for (final plan in status.plans)
-              DecorationListItem(
-                title: Text(plan.title),
-                subtitle: TooltipLabel(plan.priceText),
-                trailing: canPayInApp(status)
-                    ? FilledButton(
-                        onPressed: _busy
-                            ? null
-                            : () => _choosePayment(status, plan),
-                        child: Text(
-                          hasPaymentMethodScreen(status) ? l.pay : l.payUsdt,
+        // «Другие тарифы» уведомления прокручивает сюда.
+        KeyedSubtree(
+          key: _plansKey,
+          child: generateSectionV3(
+            title: status.active ? l.renewSubscription : l.getSubscription,
+            items: [
+              for (final plan in status.plans)
+                DecorationListItem(
+                  title: Text(plan.title),
+                  subtitle: TooltipLabel(plan.priceText),
+                  trailing: canPayInApp(status)
+                      ? FilledButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _choosePayment(status, plan),
+                          child: Text(
+                            hasPaymentMethodScreen(status) ? l.pay : l.payUsdt,
+                          ),
+                        )
+                      : TextButton(
+                          onPressed: () => dialogs.openUrl(accountUrl),
+                          child: Text(l.payOnSite),
                         ),
-                      )
-                    : TextButton(
-                        onPressed: () => dialogs.openUrl(accountUrl),
-                        child: Text(l.payOnSite),
-                      ),
-              ),
-          ],
+                ),
+            ],
+          ),
         ),
       ],
     );

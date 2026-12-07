@@ -29,6 +29,7 @@ AccountStatus _status({
   int? daysLeft = 20,
   List<Plan> plans = _plans,
   TrialOffer? trial,
+  AccountNotice? notice,
 }) {
   return AccountStatus(
     key: _key,
@@ -42,8 +43,22 @@ AccountStatus _status({
     usdtEnabled: true,
     cardEnabled: true,
     trial: trial,
+    notice: notice,
   );
 }
+
+const _notice = AccountNotice(
+  id: 'sum:1',
+  kind: 'sum',
+  text: 'Trial ends today at 21:00.\n\nPick a plan to keep it working.',
+  buttons: [
+    NoticeButton(
+      text: 'Month · 75 GB · 2 devices — \$1.79',
+      plan: Plan(code: '1msx2', days: 30, usd: 1.79, title: 'Month · 75 GB'),
+    ),
+    NoticeButton(text: 'Other plans'),
+  ],
+);
 
 const _trial = TrialOffer(price: '19', days: 3);
 
@@ -192,6 +207,67 @@ void main() {
     );
     expect(view.plan.code, '3m');
     expect(view.accessKey, _key);
+  });
+
+  testWidgets(
+    'уведомление (Ф3): «Продлить» открывает его тарифы, а не общий список',
+    (tester) async {
+      dismissedNotices.clear();
+      final server = _Server(
+        Result.success(_status(daysLeft: 0, notice: _notice)),
+      );
+      await _pump(tester, url: _ourUrl, server: server);
+      final l = _l(tester);
+
+      await tester.tap(find.byTooltip(l.renewSubscription));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('notice-dialog')), findsOneWidget);
+      expect(find.text('Trial ends today at 21:00.'), findsOneWidget);
+      expect(find.text(l.choosePlan), findsNothing);
+      expect(find.text('3 months'), findsNothing);
+
+      await tester.tap(find.text('Month · 75 GB · 2 devices — \$1.79'));
+      await tester.pumpAndSettle();
+      final view = tester.widget<PaymentMethodView>(
+        find.byType(PaymentMethodView),
+      );
+      expect(view.plan.code, '1msx2');
+    },
+  );
+
+  testWidgets('уведомление: «Другие тарифы» ведёт на экран подписки', (
+    tester,
+  ) async {
+    dismissedNotices.clear();
+    final server = _Server(
+      Result.success(_status(daysLeft: 0, notice: _notice)),
+    );
+    await _pump(tester, url: _ourUrl, server: server);
+    final l = _l(tester);
+
+    await tester.tap(find.byTooltip(l.renewSubscription));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other plans'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SubscriptionView), findsOneWidget);
+    expect(find.byType(PaymentMethodView), findsNothing);
+  });
+
+  testWidgets('закрытое уведомление — снова обычный выбор срока', (
+    tester,
+  ) async {
+    dismissedNotices
+      ..clear()
+      ..add('sum:1');
+    final server = _Server(Result.success(_status(notice: _notice)));
+    await _pump(tester, url: _ourUrl, server: server);
+    final l = _l(tester);
+
+    await tester.tap(find.byTooltip(l.renewSubscription));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('notice-dialog')), findsNothing);
+    expect(find.text(l.choosePlan), findsOneWidget);
+    dismissedNotices.clear();
   });
 
   testWidgets('один тариф — к оплате без вопроса о сроке', (tester) async {

@@ -113,6 +113,9 @@ class AccountStatus {
 
   final TrialOffer? trial;
 
+  /// «Итог пробного» / «VPN выключился» с тарифами (сервер с 07-12, Ф3 конверсии). null — показывать нечего.
+  final AccountNotice? notice;
+
   const AccountStatus({
     required this.key,
     required this.active,
@@ -128,6 +131,7 @@ class AccountStatus {
     this.coins = const [],
     this.skinsEnabled = false,
     this.trial,
+    this.notice,
   });
 
   static AccountStatus? fromJson(Object? json) {
@@ -136,6 +140,7 @@ class AccountStatus {
     if (key is! String || key.isEmpty) return null;
     final methods = json['methods'];
     final expire = json['expires_at'];
+    final plans = Plan.listFrom(json['plans']);
     return AccountStatus(
       key: key,
       active: json['active'] == true,
@@ -144,13 +149,105 @@ class AccountStatus {
       daysLeft: json['days_left'] is int ? json['days_left'] as int : null,
       usedGb: (json['used_gb'] as num?)?.toDouble(),
       quotaGb: (json['quota_gb'] as num?)?.toDouble(),
-      plans: Plan.listFrom(json['plans']),
+      plans: plans,
       usdtEnabled: methods is Map && methods['usdt'] == true,
       cardEnabled: methods is Map && methods['card'] == true,
       coinsEnabled: methods is Map && methods['coins'] == true,
       skinsEnabled: methods is Map && methods['skins'] == true,
       coins: CoinGroup.listFrom(json['coins_catalog']),
       trial: TrialOffer.fromJson(json['trial_offer']),
+      notice: AccountNotice.fromJson(json['notice'], plans),
+    );
+  }
+}
+
+/// Кнопка уведомления: тариф к оплате ([plan], с промокодом [promo] — его закрепляют перед оплатой)
+/// или «Другие тарифы» ([plan] == null).
+@immutable
+class NoticeButton {
+  final String text;
+  final Plan? plan;
+  final String? promo;
+
+  const NoticeButton({required this.text, this.plan, this.promo});
+
+  bool get showsPlans => plan == null;
+}
+
+/// Уведомление статуса: тот же «итог пробного» / «VPN выключился», что в боте, кабинете и мини-приложении.
+///
+/// Тариф кнопки приезжает целиком (поле «p»): в общем списке тарифов нет ни «75 ГБ + 2 устройства»,
+/// ни цены года со скидкой. Сервер Ф2 (до 07-12) слал только код — тогда тариф ищется в [plans], а
+/// кнопка с кодом, которого там нет, не показывается: кнопка без цены хуже отсутствующей.
+@immutable
+class AccountNotice {
+  /// Меняется со сроком: закрытое уведомление не прячет следующее.
+  final String id;
+
+  /// 'sum' — пробный скоро кончится, 'off' — уже кончился.
+  final String kind;
+  final String text;
+  final List<NoticeButton> buttons;
+
+  const AccountNotice({
+    required this.id,
+    required this.kind,
+    required this.text,
+    required this.buttons,
+  });
+
+  /// Первый абзац — заголовок, остальное — пояснение (сервер делит их пустой строкой).
+  String get title => text.split('\n\n').first.trim();
+
+  String get body {
+    final i = text.indexOf('\n\n');
+    return i < 0 ? '' : text.substring(i + 2).trim();
+  }
+
+  List<NoticeButton> get planButtons => [
+    for (final b in buttons)
+      if (!b.showsPlans) b,
+  ];
+
+  static AccountNotice? fromJson(Object? json, [List<Plan> plans = const []]) {
+    if (json is! Map) return null;
+    final id = json['id'];
+    final text = json['text'];
+    if (id is! String || id.isEmpty || text is! String || text.isEmpty) {
+      return null;
+    }
+    final kind = json['kind'];
+    final buttons = <NoticeButton>[];
+    final raw = json['buttons'];
+    for (final item in raw is List ? raw : const []) {
+      if (item is! Map) continue;
+      final label = item['text'];
+      if (label is! String || label.isEmpty) continue;
+      if (item['action'] == 'plans') {
+        buttons.add(NoticeButton(text: label));
+        continue;
+      }
+      final code = item['plan'];
+      if (code is! String || code.isEmpty) continue;
+      final plan =
+          Plan.fromJson(item['p']) ??
+          plans.where((p) => p.code == code).firstOrNull;
+      if (plan == null) continue;
+      final promo = item['promo'];
+      buttons.add(
+        NoticeButton(
+          text: label,
+          plan: plan,
+          promo: promo is String && promo.isNotEmpty ? promo : null,
+        ),
+      );
+    }
+    if (!buttons.any((b) => !b.showsPlans)) return null;
+    return AccountNotice(
+      id: id,
+      kind: kind is String ? kind : '',
+      text: text,
+      buttons: buttons,
     );
   }
 }

@@ -96,9 +96,55 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     );
   }
 
+  /// Окно уведомления (Ф3, 07-12): тот же текст и те же тарифы, что в боте; «Другие тарифы» — экран
+  /// подписки. null — окно закрыли.
+  Future<NoticeButton?> _pickNotice(AccountNotice notice) {
+    return showDialog<NoticeButton>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        key: const ValueKey('notice-dialog'),
+        title: Text(notice.title),
+        children: [
+          if (notice.body.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                notice.body,
+                style: dialogContext.textTheme.bodyMedium?.copyWith(
+                  color: dialogContext.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          for (final button in notice.buttons)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(button),
+              child: Text(
+                button.text,
+                style: button.showsPlans
+                    ? TextStyle(color: dialogContext.colorScheme.primary)
+                    : dialogContext.textTheme.titleSmall?.toBold,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _renew(AccountStatus status) async {
     final key = _loadedKey;
     if (key == null) return;
+    final notice = visibleNotice(status);
+    if (notice != null) {
+      final button = await _pickNotice(notice);
+      if (button == null || !mounted) return;
+      if (button.showsPlans) return _openDetails();
+      setState(() => _busy = true);
+      await openNoticePlan(context, status, button, key);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      await _load();
+      return;
+    }
     if (!canPayInApp(status)) {
       await dialogs.openUrl(accountUrl);
       return;

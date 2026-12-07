@@ -3,6 +3,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/subscription.dart';
+import 'package:fl_clash/views/subscription_pay.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -188,7 +189,7 @@ void main() {
           child: TestApp(
             child: SubscriptionView(
               fetchStatus: (_) async => Result.success(
-                AccountStatus(
+                const AccountStatus(
                   key: key,
                   active: false,
                   blocked: false,
@@ -196,10 +197,10 @@ void main() {
                   daysLeft: null,
                   usedGb: null,
                   quotaGb: null,
-                  plans: const [],
+                  plans: [],
                   usdtEnabled: false,
                   cardEnabled: true,
-                  trial: const TrialOffer(price: '0', days: 3, free: true),
+                  trial: TrialOffer(price: '0', days: 3, free: true),
                 ),
               ),
             ),
@@ -289,5 +290,186 @@ void main() {
     expect(find.textContaining(l.trialPromo('OMNI')), findsOneWidget);
     expect(find.text(l.havePromoCode), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  group('уведомление «VPN выключился» (Ф3, 07-12)', () {
+    const key = '9ac0394dfc2f68b5846e7ac4';
+    const year = Plan(
+      code: '12m',
+      days: 365,
+      usd: 11.85,
+      title: 'Год со скидкой −50%',
+      price: 995,
+      cur: 'rub',
+    );
+    const small = Plan(
+      code: '1msx2',
+      days: 30,
+      usd: 1.54,
+      title: 'Месяц · 75 ГБ · 2 устройства',
+      price: 129,
+      cur: 'rub',
+    );
+    const fullYear = Plan(
+      code: '12m',
+      days: 365,
+      usd: 23.69,
+      title: '12 месяцев',
+      price: 1990,
+      cur: 'rub',
+    );
+    const notice = AccountNotice(
+      id: 'off:1',
+      kind: 'off',
+      text:
+          'VPN Mgla выключился — пробный период закончился.\n\nОплата по СБП.',
+      buttons: [
+        NoticeButton(text: 'Месяц · 75 ГБ · 2 устройства — 129 ₽', plan: small),
+        NoticeButton(
+          text: 'Год со скидкой −50% — 995 ₽',
+          plan: year,
+          promo: 'MGLA50',
+        ),
+        NoticeButton(text: 'Другие тарифы'),
+      ],
+    );
+    AccountStatus status({AccountNotice? n = notice}) => AccountStatus(
+      key: key,
+      active: false,
+      blocked: false,
+      expiresAt: null,
+      daysLeft: null,
+      usedGb: null,
+      quotaGb: null,
+      plans: const [fullYear],
+      usdtEnabled: false,
+      cardEnabled: true,
+      notice: n,
+    );
+
+    Future<List<String>> pumpWith(
+      WidgetTester tester, {
+      required bool promoOk,
+    }) async {
+      dismissedNotices.clear();
+      final container = _containerFor(
+        tester,
+        profiles: [
+          Profile.normal(
+            label: 'p',
+            url: '$subscriptionSite$subscriptionPath$key',
+          ),
+        ],
+      );
+      final asked = <String>[];
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            child: SubscriptionView(
+              fetchStatus: (_) async => Result.success(status()),
+              redeemPromo: (k, code) async {
+                asked.add(code);
+                return promoOk
+                    ? Result.success(status(n: null))
+                    : Result.error('discount_used');
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return asked;
+    }
+
+    testWidgets('баннер над сроком: заголовок, тарифы кнопками', (
+      tester,
+    ) async {
+      await pumpWith(tester, promoOk: true);
+      final l = tester.element(find.byType(SubscriptionView)).appLocalizations;
+      expect(
+        find.text('VPN Mgla выключился — пробный период закончился.'),
+        findsOneWidget,
+      );
+      expect(find.text('Оплата по СБП.'), findsOneWidget);
+      expect(find.text('Год со скидкой −50% — 995 ₽'), findsOneWidget);
+      final banner = tester.getTopLeft(
+        find.byKey(const ValueKey('account-notice')),
+      );
+      final access = tester.getTopLeft(find.text(l.accessNotPaid).first);
+      expect(banner.dy, lessThan(access.dy), reason: 'баннер выше срока');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('год −50%: сперва промокод MGLA50, потом оплата за 995 ₽', (
+      tester,
+    ) async {
+      final asked = await pumpWith(tester, promoOk: true);
+      await tester.tap(find.text('Год со скидкой −50% — 995 ₽'));
+      await tester.pumpAndSettle();
+      expect(asked, ['MGLA50']);
+      final view = tester.widget<PaymentMethodView>(
+        find.byType(PaymentMethodView),
+      );
+      expect(view.plan.code, '12m');
+      expect(view.plan.price, 995);
+      expect(view.accessKey, key);
+    });
+
+    testWidgets('скидка не закрепилась: оплата по полной цене, а не 995 ₽', (
+      tester,
+    ) async {
+      final asked = await pumpWith(tester, promoOk: false);
+      await tester.tap(find.text('Год со скидкой −50% — 995 ₽'));
+      await tester.pumpAndSettle();
+      expect(asked, ['MGLA50']);
+      final view = tester.widget<PaymentMethodView>(
+        find.byType(PaymentMethodView),
+      );
+      expect(view.plan.price, 1990);
+    });
+
+    testWidgets('месяц без промокода: сразу оплата этого тарифа', (
+      tester,
+    ) async {
+      final asked = await pumpWith(tester, promoOk: true);
+      await tester.tap(find.text('Месяц · 75 ГБ · 2 устройства — 129 ₽'));
+      await tester.pumpAndSettle();
+      expect(asked, isEmpty);
+      final view = tester.widget<PaymentMethodView>(
+        find.byType(PaymentMethodView),
+      );
+      expect(view.plan.code, '1msx2');
+      expect(view.plan.price, 129);
+    });
+
+    testWidgets('закрыть — баннер пропадает, срок и тарифы остаются', (
+      tester,
+    ) async {
+      await pumpWith(tester, promoOk: true);
+      final l = tester.element(find.byType(SubscriptionView)).appLocalizations;
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('account-notice')),
+          matching: find.byTooltip(l.close),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('account-notice')), findsNothing);
+      expect(find.text('12 месяцев'), findsOneWidget);
+      expect(dismissedNotices, contains('off:1'));
+      dismissedNotices.clear();
+    });
+
+    testWidgets('«Другие тарифы» остаётся на экране, оплату не открывает', (
+      tester,
+    ) async {
+      await pumpWith(tester, promoOk: true);
+      await tester.tap(find.text('Другие тарифы'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaymentMethodView), findsNothing);
+      expect(find.text('12 месяцев'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
