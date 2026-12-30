@@ -58,72 +58,87 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m14(name) => "${name} updated";
 
-  static String m15(count) =>
+  static String m15(date) => "Access until ${date}";
+
+  static String m16(count) => "Up to ${count} devices";
+
+  static String m17(value) => "${value} GB left";
+
+  static String m18(value) => "${value} GB total";
+
+  static String m19(time) => "Trial · ${time} left";
+
+  static String m20(value) => "${value} GB used";
+
+  static String m21(count) =>
       "${Intl.plural(count, one: '1 hour ago', other: '${count} hours ago')}";
 
-  static String m16(count) =>
+  static String m22(count) =>
       "${Intl.plural(count, one: '1 hour', other: '${count} hours')}";
 
-  static String m17(target) => "${target} is an invalid policy";
+  static String m23(target) => "${target} is an invalid policy";
 
-  static String m18(proxyName) => "${proxyName} is an invalid proxy";
+  static String m24(proxyName) => "${proxyName} is an invalid proxy";
 
-  static String m19(providerName) =>
+  static String m25(providerName) =>
       "${providerName} is an invalid proxy provider";
 
-  static String m20(subRule) => "${subRule} is an invalid SUB_RULE";
+  static String m26(subRule) => "${subRule} is an invalid SUB_RULE";
 
-  static String m21(appName) =>
+  static String m27(appName) =>
       "1. Open System Settings > Privacy & Security\n2. Choose Location Services\n3. Find and check ${appName} in the list\n\nWhen you are done, return to the app to continue. Thank you for your cooperation.";
 
-  static String m22(label, max) => "${label} must be at most ${max} characters";
+  static String m28(label, max) => "${label} must be at most ${max} characters";
 
-  static String m23(count) =>
+  static String m29(count) =>
       "${Intl.plural(count, one: '1 minute ago', other: '${count} minutes ago')}";
 
-  static String m24(count) =>
+  static String m30(count) =>
       "${Intl.plural(count, one: '1 month ago', other: '${count} months ago')}";
 
-  static String m25(count) =>
+  static String m31(count) =>
       "${Intl.plural(count, one: '1 network', other: '${count} networks')}";
 
-  static String m26(label) => "No ${label} yet";
+  static String m32(label) => "No ${label} yet";
 
-  static String m27(label) => "${label} must be a number";
+  static String m33(label) => "${label} must be a number";
 
-  static String m28(price) =>
+  static String m34(price) =>
+      "Send a request for ${price}. We’ll arrange the trade in Telegram.";
+
+  static String m35(price) =>
       "Through our OmniSkin service: sign in with Steam, pick items worth at least ${price}, and the bot sends a trade. Anything above the price goes to your balance.";
 
-  static String m29(label) => "${label} must be between 1024 and 49151";
+  static String m36(label) => "${label} must be between 1024 and 49151";
 
-  static String m30(code) => "Promo code ${code} applied";
+  static String m37(code) => "Promo code ${code} applied";
 
-  static String m31(count) =>
+  static String m38(count) =>
       "${Intl.plural(count, one: '1 proxy', other: '${count} proxies')}";
 
-  static String m32(count) =>
+  static String m39(count) =>
       "${Intl.plural(count, one: '1 rule', other: '${count} rules')}";
 
-  static String m33(count) =>
+  static String m40(count) =>
       "${Intl.plural(count, one: '1 second', other: '${count} seconds')}";
 
-  static String m34(count) => "${count} selected";
+  static String m41(count) => "${count} selected";
 
-  static String m35(date) => "until ${date}";
+  static String m42(date) => "until ${date}";
 
-  static String m36(days, date) => "${days} d · until ${date}";
+  static String m43(days, date) => "${days} d · until ${date}";
 
-  static String m37(days) => "${days} free";
+  static String m44(days) => "${days} free";
 
-  static String m38(days, price) => "${days} for ${price} ₽";
+  static String m45(days, price) => "${days} for ${price} ₽";
 
-  static String m39(code) => "with promo code ${code}";
+  static String m46(code) => "with promo code ${code}";
 
-  static String m40(site) => "or open ${site} on the phone and enter the code";
+  static String m47(site) => "or open ${site} on the phone and enter the code";
 
-  static String m41(label) => "${label} must be a URL";
+  static String m48(label) => "${label} must be a URL";
 
-  static String m42(count) =>
+  static String m49(count) =>
       "${Intl.plural(count, one: '1 year ago', other: '${count} years ago')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -641,6 +656,44 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "hideFromList": MessageLookupByLibrary.simpleMessage("Hide from list"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
+    "homeAccess": m15,
+    "homeBlocked": MessageLookupByLibrary.simpleMessage("Account blocked"),
+    "homeCabinet": MessageLookupByLibrary.simpleMessage("My account"),
+    "homeConnect": MessageLookupByLibrary.simpleMessage("Connect VPN"),
+    "homeDisconnect": MessageLookupByLibrary.simpleMessage("Disconnect VPN"),
+    "homeExisting": MessageLookupByLibrary.simpleMessage(
+      "I already have a subscription",
+    ),
+    "homeExpired": MessageLookupByLibrary.simpleMessage("Subscription expired"),
+    "homeLessDay": MessageLookupByLibrary.simpleMessage("less than a day"),
+    "homeLimit": m16,
+    "homeLinked": MessageLookupByLibrary.simpleMessage("Linked"),
+    "homeMethods": MessageLookupByLibrary.simpleMessage("Sign-in methods"),
+    "homeOnSite": MessageLookupByLibrary.simpleMessage(
+      "Manage sign-in methods in your account at mgla.app.",
+    ),
+    "homePick": MessageLookupByLibrary.simpleMessage(
+      "Choose a plan below to reconnect to VPN.",
+    ),
+    "homeRemaining": m17,
+    "homeRetryProfile": MessageLookupByLibrary.simpleMessage(
+      "Profile download failed. Retry or save the sign-in link below.",
+    ),
+    "homeTotal": m18,
+    "homeTrial": MessageLookupByLibrary.simpleMessage("Try for free"),
+    "homeTrialEnd": MessageLookupByLibrary.simpleMessage(
+      "Your trial has ended",
+    ),
+    "homeTrialIntro": MessageLookupByLibrary.simpleMessage(
+      "Create an account and confirm your email or Telegram. No card needed.",
+    ),
+    "homeTrialReady": MessageLookupByLibrary.simpleMessage(
+      "Turn on VPN on the home screen. Your trial starts with your first connection.",
+    ),
+    "homeTrialTime": m19,
+    "homeUnlinked": MessageLookupByLibrary.simpleMessage("Not linked"),
+    "homeUsed": m20,
+    "homeVerify": MessageLookupByLibrary.simpleMessage("Check link status"),
     "host": MessageLookupByLibrary.simpleMessage("Host"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("Append hosts"),
     "hotkeyConflict": MessageLookupByLibrary.simpleMessage("Hotkey conflict"),
@@ -651,8 +704,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Control the app with the keyboard",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("hours"),
-    "hoursAgo": m15,
-    "hoursCount": m16,
+    "hoursAgo": m21,
+    "hoursCount": m22,
     "iPaid": MessageLookupByLibrary.simpleMessage("I have paid"),
     "icon": MessageLookupByLibrary.simpleMessage("Icon"),
     "iconRecords": MessageLookupByLibrary.simpleMessage("Icon records"),
@@ -695,9 +748,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Installation permission needed",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -725,10 +779,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidBackupFile": MessageLookupByLibrary.simpleMessage(
       "Invalid backup file",
     ),
-    "invalidPolicy": m17,
-    "invalidProxy": m18,
-    "invalidProxyProvider": m19,
-    "invalidSubRule": m20,
+    "invalidPolicy": m23,
+    "invalidProxy": m24,
+    "invalidProxyProvider": m25,
+    "invalidSubRule": m26,
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/CIDR"),
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "When enabled, IPv6 traffic can be received",
@@ -783,7 +837,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "The system requires location permission to read the Wi-Fi name. On Android choose \"Allow all the time\", otherwise the Wi-Fi name cannot be read while the app is in the background.",
     ),
-    "locationPermissionGuide": m21,
+    "locationPermissionGuide": m27,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Location permission required",
     ),
@@ -812,7 +866,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "matchTargetTitle": MessageLookupByLibrary.simpleMessage("Match target"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("Max failures"),
-    "maxLengthTip": m22,
+    "maxLengthTip": m28,
     "maximize": MessageLookupByLibrary.simpleMessage("Maximize"),
     "memoryInfo": MessageLookupByLibrary.simpleMessage("Memory info"),
     "messageTest": MessageLookupByLibrary.simpleMessage("Message test"),
@@ -825,14 +879,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage(
       "Override the default system exit behavior",
     ),
-    "minutesAgo": m23,
+    "minutesAgo": m29,
     "minutesLeftLabel": MessageLookupByLibrary.simpleMessage(
       "Invoice valid, minutes",
     ),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixed port"),
     "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monochrome"),
-    "monthsAgo": m24,
+    "monthsAgo": m30,
     "more": MessageLookupByLibrary.simpleMessage("More"),
     "moreCoins": MessageLookupByLibrary.simpleMessage("More coins"),
     "multipleValuesTip": MessageLookupByLibrary.simpleMessage(
@@ -864,7 +918,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Network speed"),
     "networkType": MessageLookupByLibrary.simpleMessage("Network type"),
-    "networksCount": m25,
+    "networksCount": m31,
     "neutralScheme": MessageLookupByLibrary.simpleMessage("Neutral"),
     "nextMatch": MessageLookupByLibrary.simpleMessage("Next match"),
     "noAccessKeyYet": MessageLookupByLibrary.simpleMessage(
@@ -891,8 +945,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "No profiles yet, please add one first",
     ),
-    "nullTip": m26,
-    "numberTip": m27,
+    "nullTip": m32,
+    "numberTip": m33,
     "offlineShort": MessageLookupByLibrary.simpleMessage("Offline"),
     "onDemand": MessageLookupByLibrary.simpleMessage("On demand"),
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
@@ -930,6 +984,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "paste": MessageLookupByLibrary.simpleMessage("Paste"),
     "pay": MessageLookupByLibrary.simpleMessage("Pay"),
+    "payBindHint": MessageLookupByLibrary.simpleMessage(
+      "Link Telegram to use this method, then return here.",
+    ),
     "payCard": MessageLookupByLibrary.simpleMessage("Pay by card"),
     "payCardSbp": MessageLookupByLibrary.simpleMessage("Russian card or SBP"),
     "payCardSbpButton": MessageLookupByLibrary.simpleMessage(
@@ -938,23 +995,52 @@ class MessageLookup extends MessageLookupByLibrary {
     "payCardSbpDesc": MessageLookupByLibrary.simpleMessage(
       "Pay in roubles with a Russian card or via SBP through the FreeKassa payment service. Access turns on right after payment.",
     ),
+    "payChanged": MessageLookupByLibrary.simpleMessage(
+      "The price changed. Reopen the plan to check the total.",
+    ),
+    "payCredit": MessageLookupByLibrary.simpleMessage("Account balance"),
     "payExact": MessageLookupByLibrary.simpleMessage(
       "Send exactly this amount — that is how we recognise your payment.",
     ),
     "payExchangeWarn": MessageLookupByLibrary.simpleMessage(
       "Paying from an exchange? It deducts a withdrawal fee — exactly this amount must ARRIVE at the address.",
     ),
+    "payExternalInfo": MessageLookupByLibrary.simpleMessage(
+      "Confirm payment with the provider, then return here. Sign in to Mgla to use your balance.",
+    ),
+    "payIntlCard": MessageLookupByLibrary.simpleMessage("International card"),
+    "payManualInfo": m34,
+    "payMethodsTitle": MessageLookupByLibrary.simpleMessage("Payment options"),
     "payOnSite": MessageLookupByLibrary.simpleMessage("Pay on the website"),
+    "payRefresh": MessageLookupByLibrary.simpleMessage("Check subscription"),
+    "payRequest": MessageLookupByLibrary.simpleMessage("Send request"),
+    "payRuCard": MessageLookupByLibrary.simpleMessage("Russian card"),
+    "paySbpDirect": MessageLookupByLibrary.simpleMessage("SBP"),
     "paySkins": MessageLookupByLibrary.simpleMessage("Steam skins"),
     "paySkinsButton": MessageLookupByLibrary.simpleMessage("Pick skins"),
-    "paySkinsDesc": m28,
+    "paySkinsDesc": m35,
+    "payStarsDirect": MessageLookupByLibrary.simpleMessage("Telegram Stars"),
+    "payUnavailable": MessageLookupByLibrary.simpleMessage(
+      "This method is unavailable. Choose another one.",
+    ),
+    "payUpdated": MessageLookupByLibrary.simpleMessage("Subscription updated"),
     "payUsdt": MessageLookupByLibrary.simpleMessage("Pay with USDT"),
+    "payWaiting": MessageLookupByLibrary.simpleMessage(
+      "No change yet. Check again in a few minutes.",
+    ),
     "paymentNotSeen": MessageLookupByLibrary.simpleMessage(
       "The payment is not visible on the network yet. A transfer takes up to a few minutes, tap again shortly.",
     ),
     "paymentReceived": MessageLookupByLibrary.simpleMessage("Payment received"),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Choose from album"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("Pin window"),
+    "planDevices": MessageLookupByLibrary.simpleMessage("Devices"),
+    "planGb": MessageLookupByLibrary.simpleMessage("GB"),
+    "planMonth": MessageLookupByLibrary.simpleMessage("1 month"),
+    "planQuarter": MessageLookupByLibrary.simpleMessage("3 months"),
+    "planTraffic": MessageLookupByLibrary.simpleMessage("Data"),
+    "planUnlimited": MessageLookupByLibrary.simpleMessage("Unlimited"),
+    "planYear": MessageLookupByLibrary.simpleMessage("12 months"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
       "Please bind WebDAV",
     ),
@@ -968,7 +1054,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "portConflictTip": MessageLookupByLibrary.simpleMessage(
       "Please enter a different port",
     ),
-    "portTip": m29,
+    "portTip": m36,
     "preferH3Desc": MessageLookupByLibrary.simpleMessage(
       "Prefer HTTP/3 for DoH",
     ),
@@ -999,7 +1085,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profiles": MessageLookupByLibrary.simpleMessage("Profiles"),
     "profilesSort": MessageLookupByLibrary.simpleMessage("Sort profiles"),
     "project": MessageLookupByLibrary.simpleMessage("Project"),
-    "promoApplied": m30,
+    "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("Apply"),
     "promoCode": MessageLookupByLibrary.simpleMessage("Promo code"),
     "promoErrOff": MessageLookupByLibrary.simpleMessage(
@@ -1016,7 +1102,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("External resources"),
     "proxies": MessageLookupByLibrary.simpleMessage("Proxies"),
-    "proxiesCount": m31,
+    "proxiesCount": m38,
     "proxiesEmpty": MessageLookupByLibrary.simpleMessage("Proxies are empty"),
     "proxyChains": MessageLookupByLibrary.simpleMessage("Proxy chain"),
     "proxyDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
@@ -1250,7 +1336,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("Rule set"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Rule target"),
     "rules": MessageLookupByLibrary.simpleMessage("Rules"),
-    "rulesCount": m32,
+    "rulesCount": m39,
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save the changes?"),
     "savedIt": MessageLookupByLibrary.simpleMessage("I have saved it"),
@@ -1263,7 +1349,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Search"),
     "seconds": MessageLookupByLibrary.simpleMessage("seconds"),
-    "secondsCount": m33,
+    "secondsCount": m40,
     "selectAll": MessageLookupByLibrary.simpleMessage("Select all"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "Select MATCH-TARGET",
@@ -1282,7 +1368,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please select a sub-rule",
     ),
     "selected": MessageLookupByLibrary.simpleMessage("Selected"),
-    "selectedCountTitle": m34,
+    "selectedCountTitle": m41,
     "sendLetter": MessageLookupByLibrary.simpleMessage("Send the letter"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("Auto — fastest"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("Busy"),
@@ -1362,8 +1448,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Subscription info",
     ),
-    "subscriptionUntil": m35,
-    "subscriptionUntilDays": m36,
+    "subscriptionUntil": m42,
+    "subscriptionUntilDays": m43,
     "suspended": MessageLookupByLibrary.simpleMessage("Suspended..."),
     "sync": MessageLookupByLibrary.simpleMessage("Sync"),
     "system": MessageLookupByLibrary.simpleMessage("System"),
@@ -1404,23 +1490,46 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Total traffic"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxy port"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Traffic usage"),
+    "trialAgain": MessageLookupByLibrary.simpleMessage("Try again"),
+    "trialAgainHint": MessageLookupByLibrary.simpleMessage(
+      "You can use the same key. Turn on the VPN to start your trial.",
+    ),
     "trialButton": MessageLookupByLibrary.simpleMessage("Try it"),
+    "trialCheckMail": MessageLookupByLibrary.simpleMessage(
+      "I verified my email",
+    ),
+    "trialContact": MessageLookupByLibrary.simpleMessage(
+      "Verify your email or link Telegram to start your free trial.",
+    ),
     "trialDesc": MessageLookupByLibrary.simpleMessage(
       "Pay with a Russian card or SBP. One trial per account, Telegram and card.",
+    ),
+    "trialEmailOk": MessageLookupByLibrary.simpleMessage(
+      "Email verified. Start your free trial without Telegram or a card.",
     ),
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "No payment, no card. One trial per person.",
     ),
-    "trialFreeOffer": m37,
+    "trialFreeOffer": m44,
     "trialGranted": MessageLookupByLibrary.simpleMessage(
       "Free trial is on — you can connect",
+    ),
+    "trialMailNext": MessageLookupByLibrary.simpleMessage(
+      "Open the link in the email and confirm. Return here to start your trial.",
     ),
     "trialNeedTelegram": MessageLookupByLibrary.simpleMessage(
       "Link Telegram first: that is how the trial stays one per person.",
     ),
-    "trialOffer": m38,
+    "trialNotVerified": MessageLookupByLibrary.simpleMessage(
+      "Email verification is still pending.",
+    ),
+    "trialOffer": m45,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("Trial"),
-    "trialPromo": m39,
+    "trialPromo": m46,
+    "trialViaEmail": MessageLookupByLibrary.simpleMessage("Start with email"),
+    "trialWaiting": MessageLookupByLibrary.simpleMessage(
+      "Trial starts when you connect",
+    ),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "Only effective in administrator mode",
@@ -1440,7 +1549,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "There is no Mgla access key on this phone yet. Add your key, or sign in at mgla.app/tv in the browser.",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("New code"),
-    "tvOrEnterCode": m40,
+    "tvOrEnterCode": m47,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "Point your phone camera at the QR code",
     ),
@@ -1478,7 +1587,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "urlDesc": MessageLookupByLibrary.simpleMessage(
       "Obtain a profile from a URL",
     ),
-    "urlTip": m41,
+    "urlTip": m48,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("Address"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("Amount"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("Network"),
@@ -1506,7 +1615,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "website": MessageLookupByLibrary.simpleMessage("Website"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("Whitelist mode"),
-    "yearsAgo": m42,
+    "yearsAgo": m49,
     "zhCN": MessageLookupByLibrary.simpleMessage("Simplified Chinese"),
   };
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -8,19 +10,31 @@ import 'package:flutter_svg/svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Выбор способа оплаты (05-10): карта РФ / СБП первой, ниже монеты напрямую.
-///
-/// ПОРЯДОК — РЕШЕНИЕ ВЛАДЕЛЬЦА: так платит большинство, и акцент — на российские карты и СБП,
-/// а не на крипту. Тот же вид, что страница оплаты на сайте: монета одной строкой, сети
-/// раскрываются внутри, редкие монеты — под «Ещё».
-///
-/// Возвращает true, если оплата монетой зачтена прямо здесь (экран подписки перечитает статус).
+import 'package:url_launcher/url_launcher.dart';
+
+String planTerm(AppLocalizations l, Plan plan) => switch (plan.days) {
+  30 => l.planMonth,
+  90 => l.planQuarter,
+  365 => l.planYear,
+  _ => plan.title,
+};
+
 class PaymentMethodView extends ConsumerStatefulWidget {
   final AccountStatus status;
   final Plan plan;
   final String accessKey;
 
+  final Future<bool> Function(BuildContext)? onUsdt;
+  final Future<Result<AccountStatus>> Function(String)? fetchStatus;
+  final Future<Result<String>> Function(String, Plan, String, num)?
+  startPayment;
+  final Future<bool> Function(Uri)? openLink;
+
   const PaymentMethodView({
+    this.onUsdt,
+    this.fetchStatus,
+    this.startPayment,
+    this.openLink,
     super.key,
     required this.status,
     required this.plan,
@@ -37,6 +51,130 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
 
   bool _busy = false;
   bool _showRest = false;
+
+  late final AppLifecycleListener _lifecycle;
+  late bool _linked = widget.status.telegramLinked;
+  Timer? _retry;
+  int _remaining = 0;
+  bool _waiting = false;
+  bool _checking = false;
+  bool _binding = false;
+  String? _hint;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(_check()),
+      onHide: () => _retry?.cancel(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check({bool manual = false}) async {
+    if (!_waiting || _checking || _busy) return;
+    _retry?.cancel();
+    setState(() => _checking = true);
+    try {
+      final result = await (widget.fetchStatus ?? request.accountStatus)(
+        widget.accessKey,
+      );
+      if (!mounted || !_waiting || ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      final status = result.data;
+      final l = context.appLocalizations;
+      if (status != null && status.extendedSince(widget.status)) {
+        _waiting = false;
+        dialogs.showNotifier(l.payUpdated, level: MessageLevel.info);
+        Navigator.of(context).pop(true);
+      } else if (_binding && status?.telegramLinked == true) {
+        setState(() {
+          _linked = true;
+          _waiting = false;
+          _binding = false;
+          _hint = null;
+        });
+      } else if (manual) {
+        setState(
+          () => _hint = result.isError
+              ? l.errNetwork
+              : (_binding ? l.payBindHint : l.payWaiting),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _checking = false);
+        _schedule();
+      }
+    }
+  }
+
+  void _schedule() {
+    _retry?.cancel();
+    if (!_waiting || _remaining <= 0) return;
+    _retry = Timer(const Duration(seconds: 5), () {
+      _remaining--;
+      unawaited(_check());
+    });
+  }
+
+  Future<void> _start(String method, num expected) async {
+    if (_busy || _checking) return;
+    setState(() => _busy = true);
+    try {
+      final bind =
+          !_linked &&
+          (method == 'stars' ||
+              (method == 'skins' && widget.status.manualSkins));
+      final result = bind
+          ? await request.bindTelegram(widget.accessKey)
+          : await (widget.startPayment ?? request.startPayment)(
+              widget.accessKey,
+              widget.plan,
+              method,
+              expected,
+            );
+      if (!mounted) return;
+      if (result.isError) return complainPayment(context, result.message);
+      final uri = Uri.tryParse(result.data!);
+      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+        return complainPayment(context, 'method_off');
+      }
+      final opened =
+          await (widget.openLink?.call(uri) ??
+              launchUrl(uri, mode: LaunchMode.externalApplication));
+      if (!mounted) return;
+      if (!opened) return complainPayment(context, 'method_off');
+      setState(() {
+        _binding = bind;
+        _waiting = true;
+        _remaining = 12;
+        _hint = bind ? context.appLocalizations.payBindHint : null;
+      });
+      _schedule();
+    } catch (_) {
+      if (mounted) complainPayment(context, 'method_off');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _usdt() async {
+    setState(() => _busy = true);
+    try {
+      final paid = await widget.onUsdt!(context);
+      if (paid && mounted) Navigator.of(context).pop(true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   /// Карта уходит в браузер целиком: страница оплаты принадлежит платёжной системе.
   Future<void> _payCard() async {
@@ -66,11 +204,13 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
   }
 
   Future<void> _payCoin(CoinNet net) async {
+    _retry?.cancel();
     setState(() => _busy = true);
     final result = await request.createCryptoInvoice(
       widget.accessKey,
       widget.plan.code,
       net.code,
+      expected: widget.status.hasCatalog ? widget.plan.price : null,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -79,7 +219,11 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
       context,
       CryptoPayView(invoice: result.data!, accessKey: widget.accessKey),
     );
-    if (paid == true && mounted) Navigator.of(context).pop(true);
+    if (paid == true && mounted) {
+      Navigator.of(context).pop(true);
+    } else if (mounted) {
+      _schedule();
+    }
   }
 
   /// Монета с одной сетью — сразу счёт; с несколькими — короткий выбор сети.
@@ -163,6 +307,89 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
     );
   }
 
+  bool get _usdtAvailable =>
+      widget.onUsdt != null &&
+      widget.status.usdtEnabled &&
+      (!widget.status.coinsEnabled ||
+          !widget.status.coins.any(
+            (g) => g.nets.any((n) => n.code == 'usdt_trc20'),
+          ));
+
+  bool get _direct =>
+      widget.status.hasCatalog &&
+      (widget.status.rubMethods!.isNotEmpty ||
+          widget.plan.lava != null ||
+          widget.plan.stars != null ||
+          widget.plan.balancePrice != null ||
+          _usdtAvailable);
+
+  Widget _directBlock(bool fill) {
+    final l = context.appLocalizations;
+    final plan = widget.plan;
+    final methods = widget.status.rubMethods!;
+    final rub = plan.rub;
+    final lava = plan.lava;
+    final stars = plan.stars;
+    final credit = plan.balancePrice;
+    final disabled = _busy || _checking;
+    Widget button(
+      String method,
+      String label,
+      num price, {
+      bool primary = false,
+    }) {
+      final onTap = disabled ? null : () => _start(method, price);
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: primary
+            ? FilledButton(onPressed: onTap, child: Text(label))
+            : OutlinedButton(onPressed: onTap, child: Text(label)),
+      );
+    }
+
+    return _method(
+      title: l.payMethodsTitle,
+      accent: true,
+      fill: fill,
+      text: l.payExternalInfo,
+      action: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rub != null && methods.contains('sbp'))
+            button(
+              'sbp',
+              '${l.paySbpDirect} · ${formatRub(rub)}',
+              rub,
+              primary: true,
+            ),
+          if (rub != null && methods.contains('card'))
+            button('card', '${l.payRuCard} · ${formatRub(rub)}', rub),
+          if (lava != null)
+            button(
+              'lava',
+              '${l.payIntlCard} · \$${lava.toStringAsFixed(2)}',
+              lava,
+            ),
+          if (stars != null)
+            button('stars', '${l.payStarsDirect} · $stars ★', stars),
+          if (stars != null && !_linked)
+            Text(l.payBindHint, style: context.textTheme.bodySmall),
+          if (credit != null)
+            button(
+              'balance',
+              '${l.payCredit} · ${plan.isRub ? formatRub(credit) : '\$${credit.toStringAsFixed(2)}'}',
+              credit,
+            ),
+          if (_usdtAvailable)
+            OutlinedButton(
+              onPressed: disabled ? null : _usdt,
+              child: Text(l.payUsdt),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _cardBlock(bool fill) {
     final l = context.appLocalizations;
     return _method(
@@ -190,11 +417,19 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
       title: l.paySkins,
       fill: fill,
       chips: const [_Chip('CS2'), _Chip('Dota 2'), _Chip('Rust'), _Chip('TF2')],
-      text: l.paySkinsDesc(widget.plan.skinsPriceText),
+      text: widget.status.manualSkins
+          ? '${l.payManualInfo(widget.plan.skinsPriceText)}${_linked ? '' : ' ${l.payBindHint}'}'
+          : l.paySkinsDesc(widget.plan.skinsPriceText),
       action: OutlinedButton.icon(
-        onPressed: _busy ? null : _paySkins,
+        onPressed: _busy || _checking
+            ? null
+            : widget.status.hasCatalog
+            ? () => _start('skins', widget.plan.price!)
+            : _paySkins,
         icon: const Icon(Icons.inventory_2_outlined, size: 18),
-        label: Text(l.paySkinsButton),
+        label: Text(
+          widget.status.manualSkins ? l.payRequest : l.paySkinsButton,
+        ),
       ),
     );
   }
@@ -303,7 +538,7 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
       body: LayoutBuilder(
         builder: (_, constraints) {
           final count = [
-            status.cardEnabled,
+            _direct || status.cardEnabled,
             coins.isNotEmpty,
             status.skinsEnabled,
           ].where((on) => on).length;
@@ -316,7 +551,10 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
           );
           final column = row ? (content - 14 * (count - 1)) / count : content;
           final blocks = [
-            if (status.cardEnabled) _cardBlock(row),
+            if (_direct)
+              _directBlock(row)
+            else if (status.cardEnabled)
+              _cardBlock(row),
             if (coins.isNotEmpty) _cryptoBlock(coins, row, column - 38),
             if (status.skinsEnabled) _skinsBlock(row),
           ];
@@ -334,9 +572,25 @@ class _PaymentMethodViewState extends ConsumerState<PaymentMethodView> {
                         child: LinearProgressIndicator(minHeight: 2),
                       ),
                     Text(
-                      '${widget.plan.title} — ${widget.plan.priceText}',
+                      status.hasCatalog
+                          ? '${planTerm(l, widget.plan)} — ${widget.plan.priceText}'
+                          : '${widget.plan.title} — ${widget.plan.priceText}',
                       style: context.textTheme.headlineSmall?.toBold,
                     ),
+                    if (status.hasCatalog)
+                      Text(
+                        '${widget.plan.traffic == null ? l.planUnlimited : '${widget.plan.traffic} ${l.planGb}'} · ${l.planDevices} × ${widget.plan.devices}',
+                      ),
+                    if (_waiting) ...[
+                      if (_hint != null) Text(_hint!),
+                      TextButton.icon(
+                        onPressed: _checking || _busy
+                            ? null
+                            : () => _check(manual: true),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l.payRefresh),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     if (row)
                       // Ряд одной высоты: кнопки по низу, как на сайте.
@@ -583,6 +837,9 @@ class _Chip extends StatelessWidget {
 
 /// Отказ сервера кодом -> текст на языке приложения (код один, языков четыре).
 String serverErrorText(AppLocalizations l, String code) => switch (code) {
+  'price_changed' || 'bad_plan' => l.payChanged,
+  'need_tg' => l.payBindHint,
+  'method_off' => l.payUnavailable,
   'unknown_key' => l.errUnknownKey,
   'usdt_off' => l.errUsdtOff,
   'card_off' => l.errCardOff,

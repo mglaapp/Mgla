@@ -536,12 +536,15 @@ def main() -> int:
           "request.createCardPayment" in pay_card and "dialogs.openUrl(result.data!)" in pay_card,
           len(pay_card))
     check("пробный уходит в браузер той же дорогой, без телеграма — сперва привязка",
-          "request.createTrialPayment(accessKey)" in sub and "request.bindTelegram(accessKey)" in sub
+          "request.createTrialPayment(" in sub and "email: trial.verifiedEmail" in sub and "request.bindTelegram(accessKey)" in sub
           and "trial.needTelegram" in sub)
     # Лишний экран между человеком и оплатой — это люди, которые не доходят.
-    check("экран выбора — только когда есть карта или монеты, иначе сразу счёт USDT",
-          "status.cardEnabled || (status.coinsEnabled && status.coins.isNotEmpty)" in sub
-          and "request.createUsdtInvoice(accessKey, plan.code)" in sub)
+    check("выбор способа включает карты, скины, звёзды, баланс и монеты с отдельным путём USDT",
+          all(item in sub for item in ("status.cardEnabled", "status.skinsEnabled", "status.coinsEnabled",
+                                      "p.stars != null", "p.lava != null", "p.balancePrice != null",
+                                      "request.createUsdtInvoice(", "if (hasPaymentMethodScreen(status))"))
+          and "'/pay/start'" in read("lib/common/request.dart")
+          and "request.startPayment" in pay)
     check("когда не настроено ничего — честная ссылка на сайт, а не мёртвая кнопка",
           "l.payOnSite" in sub and "dialogs.openUrl(accountUrl)" in sub)
     for code in ("payCard", "choosePayment", "errCardOff", "trialPeriod", "trialOffer",
@@ -557,7 +560,7 @@ def main() -> int:
     check("список серверов приходит с сервера, а не вшит в приложение",
           "'/servers'" in read("lib/common/request.dart") and "request.servers" in srv)
     check("промокод из приложения идёт в /api/v1/promo, отказ показывается по коду",
-          "'/promo'" in read("lib/common/request.dart") and "serverErrorText(" in sub
+          "'/promo?catalog=1'" in read("lib/common/request.dart") and "serverErrorText(" in sub
           and "'promo_unknown' => l.promoErrUnknown" in read("lib/views/subscription_pay.dart"))
     for code in ("serverTitle", "serversTitle", "serverBusy", "serverBusyTip", "havePromoCode",
                  "promoCode", "promoApply", "promoApplied", "promoErrUnknown", "promoErrUsed",

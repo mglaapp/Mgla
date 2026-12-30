@@ -52,63 +52,77 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m14(name) => "${name} 已更新";
 
-  static String m15(count) => "${count} 小时前";
+  static String m15(date) => "有效期至 ${date}";
 
-  static String m16(count) => "${count} 小时";
+  static String m16(count) => "最多 ${count} 台设备";
 
-  static String m17(target) => "${target} 是一个无效的策略";
+  static String m17(value) => "剩余 ${value} GB";
 
-  static String m18(proxyName) => "${proxyName} 是一个无效的代理";
+  static String m18(value) => "共 ${value} GB";
 
-  static String m19(providerName) => "${providerName} 是一个无效的代理集";
+  static String m19(time) => "试用还剩 ${time}";
 
-  static String m20(subRule) => "${subRule} 是一个无效的SUB_RULE";
+  static String m20(value) => "已使用 ${value} GB";
 
-  static String m21(appName) =>
+  static String m21(count) => "${count} 小时前";
+
+  static String m22(count) => "${count} 小时";
+
+  static String m23(target) => "${target} 是一个无效的策略";
+
+  static String m24(proxyName) => "${proxyName} 是一个无效的代理";
+
+  static String m25(providerName) => "${providerName} 是一个无效的代理集";
+
+  static String m26(subRule) => "${subRule} 是一个无效的SUB_RULE";
+
+  static String m27(appName) =>
       "1. 打开 系统设置 > 隐私与安全性\n2. 选择 定位服务\n3. 在右侧列表中找到并勾选 ${appName}\n\n完成设置后，返回应用即可正常使用。感谢您的配合。";
 
-  static String m22(label, max) => "${label}最多${max}个字符";
+  static String m28(label, max) => "${label}最多${max}个字符";
 
-  static String m23(count) => "${count} 分钟前";
+  static String m29(count) => "${count} 分钟前";
 
-  static String m24(count) => "${count} 个月前";
+  static String m30(count) => "${count} 个月前";
 
-  static String m25(count) => "${count} 个网络";
+  static String m31(count) => "${count} 个网络";
 
-  static String m26(label) => "暂无${label}";
+  static String m32(label) => "暂无${label}";
 
-  static String m27(label) => "${label}必须为数字";
+  static String m33(label) => "${label}必须为数字";
 
-  static String m28(price) =>
+  static String m34(price) => "提交金额为 ${price} 的申请。我们将在 Telegram 中确认交易。";
+
+  static String m35(price) =>
       "通过我们的 OmniSkin 服务：用 Steam 登录，选择价值不低于 ${price} 的物品，机器人会发送交易报价。超出价格的部分计入余额。";
 
-  static String m29(label) => "${label} 必须在 1024 到 49151 之间";
+  static String m36(label) => "${label} 必须在 1024 到 49151 之间";
 
-  static String m30(code) => "已使用优惠码 ${code}";
+  static String m37(code) => "已使用优惠码 ${code}";
 
-  static String m31(count) => "${count} 个代理";
+  static String m38(count) => "${count} 个代理";
 
-  static String m32(count) => "${count} 条规则";
+  static String m39(count) => "${count} 条规则";
 
-  static String m33(count) => "${count} 秒";
+  static String m40(count) => "${count} 秒";
 
-  static String m34(count) => "已选择 ${count} 项";
+  static String m41(count) => "已选择 ${count} 项";
 
-  static String m35(date) => "至 ${date}";
+  static String m42(date) => "至 ${date}";
 
-  static String m36(days, date) => "剩 ${days} 天 · 至 ${date}";
+  static String m43(days, date) => "剩 ${days} 天 · 至 ${date}";
 
-  static String m37(days) => "${days} 免费";
+  static String m44(days) => "${days} 免费";
 
-  static String m38(days, price) => "${days} · ${price} ₽";
+  static String m45(days, price) => "${days} · ${price} ₽";
 
-  static String m39(code) => "优惠码 ${code}";
+  static String m46(code) => "优惠码 ${code}";
 
-  static String m40(site) => "或在手机上打开 ${site} 并输入代码";
+  static String m47(site) => "或在手机上打开 ${site} 并输入代码";
 
-  static String m41(label) => "${label}必须为URL";
+  static String m48(label) => "${label}必须为URL";
 
-  static String m42(count) => "${count} 年前";
+  static String m49(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -453,14 +467,44 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "hideFromList": MessageLookupByLibrary.simpleMessage("从列表中隐藏"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("隐藏密码"),
+    "homeAccess": m15,
+    "homeBlocked": MessageLookupByLibrary.simpleMessage("账号已被停用"),
+    "homeCabinet": MessageLookupByLibrary.simpleMessage("我的账号"),
+    "homeConnect": MessageLookupByLibrary.simpleMessage("连接 VPN"),
+    "homeDisconnect": MessageLookupByLibrary.simpleMessage("断开 VPN"),
+    "homeExisting": MessageLookupByLibrary.simpleMessage("我已有订阅"),
+    "homeExpired": MessageLookupByLibrary.simpleMessage("订阅已到期"),
+    "homeLessDay": MessageLookupByLibrary.simpleMessage("不足一天"),
+    "homeLimit": m16,
+    "homeLinked": MessageLookupByLibrary.simpleMessage("已绑定"),
+    "homeMethods": MessageLookupByLibrary.simpleMessage("登录方式"),
+    "homeOnSite": MessageLookupByLibrary.simpleMessage("在 mgla.app 账户中管理登录方式。"),
+    "homePick": MessageLookupByLibrary.simpleMessage("选择下方套餐以重新连接 VPN。"),
+    "homeRemaining": m17,
+    "homeRetryProfile": MessageLookupByLibrary.simpleMessage(
+      "配置下载失败，请重试或保存下面的登录链接。",
+    ),
+    "homeTotal": m18,
+    "homeTrial": MessageLookupByLibrary.simpleMessage("免费试用"),
+    "homeTrialEnd": MessageLookupByLibrary.simpleMessage("试用已结束"),
+    "homeTrialIntro": MessageLookupByLibrary.simpleMessage(
+      "创建账号并验证邮箱或 Telegram，无需银行卡。",
+    ),
+    "homeTrialReady": MessageLookupByLibrary.simpleMessage(
+      "在主页连接 VPN，首次连接后开始计算试用时间。",
+    ),
+    "homeTrialTime": m19,
+    "homeUnlinked": MessageLookupByLibrary.simpleMessage("未绑定"),
+    "homeUsed": m20,
+    "homeVerify": MessageLookupByLibrary.simpleMessage("检查绑定状态"),
     "host": MessageLookupByLibrary.simpleMessage("主机"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("追加Hosts"),
     "hotkeyConflict": MessageLookupByLibrary.simpleMessage("快捷键冲突"),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("快捷键管理"),
     "hotkeyManagementDesc": MessageLookupByLibrary.simpleMessage("使用键盘控制应用程序"),
     "hours": MessageLookupByLibrary.simpleMessage("小时"),
-    "hoursAgo": m15,
-    "hoursCount": m16,
+    "hoursAgo": m21,
+    "hoursCount": m22,
     "iPaid": MessageLookupByLibrary.simpleMessage("我已支付"),
     "icon": MessageLookupByLibrary.simpleMessage("图片"),
     "iconRecords": MessageLookupByLibrary.simpleMessage("图标记录"),
@@ -510,10 +554,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("间隔"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("内网 IP"),
     "invalidBackupFile": MessageLookupByLibrary.simpleMessage("无效备份文件"),
-    "invalidPolicy": m17,
-    "invalidProxy": m18,
-    "invalidProxyProvider": m19,
-    "invalidSubRule": m20,
+    "invalidPolicy": m23,
+    "invalidProxy": m24,
+    "invalidProxyProvider": m25,
+    "invalidSubRule": m26,
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/掩码"),
     "ipv6Desc": MessageLookupByLibrary.simpleMessage("开启后将可以接收IPv6流量"),
     "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage("允许IPv6入站"),
@@ -552,7 +596,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "根据系统要求，获取Wi-Fi名称需要您授予位置权限。Android 上请选择“始终允许”，否则应用在后台时无法获取 Wi-Fi 名称。",
     ),
-    "locationPermissionGuide": m21,
+    "locationPermissionGuide": m27,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "需要位置权限",
     ),
@@ -577,7 +621,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "matchTargetTitle": MessageLookupByLibrary.simpleMessage("匹配目标"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("最大失败次数"),
-    "maxLengthTip": m22,
+    "maxLengthTip": m28,
     "maximize": MessageLookupByLibrary.simpleMessage("最大化"),
     "memoryInfo": MessageLookupByLibrary.simpleMessage("内存信息"),
     "messageTest": MessageLookupByLibrary.simpleMessage("消息测试"),
@@ -586,12 +630,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("退出时最小化"),
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage("修改系统默认退出事件"),
-    "minutesAgo": m23,
+    "minutesAgo": m29,
     "minutesLeftLabel": MessageLookupByLibrary.simpleMessage("账单剩余分钟"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("混合端口"),
     "mode": MessageLookupByLibrary.simpleMessage("模式"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("单色"),
-    "monthsAgo": m24,
+    "monthsAgo": m30,
     "more": MessageLookupByLibrary.simpleMessage("更多"),
     "moreCoins": MessageLookupByLibrary.simpleMessage("更多币种"),
     "multipleValuesTip": MessageLookupByLibrary.simpleMessage("多个值使用逗号分隔"),
@@ -609,7 +653,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("网络速度"),
     "networkType": MessageLookupByLibrary.simpleMessage("网络类型"),
-    "networksCount": m25,
+    "networksCount": m31,
     "neutralScheme": MessageLookupByLibrary.simpleMessage("中性"),
     "nextMatch": MessageLookupByLibrary.simpleMessage("下一个匹配"),
     "noAccessKeyYet": MessageLookupByLibrary.simpleMessage("还没有访问密钥？"),
@@ -626,8 +670,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "none": MessageLookupByLibrary.simpleMessage("无"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage("当前代理组无法选中"),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("没有配置文件,请先添加配置文件"),
-    "nullTip": m26,
-    "numberTip": m27,
+    "nullTip": m32,
+    "numberTip": m33,
     "offlineShort": MessageLookupByLibrary.simpleMessage("离线"),
     "onDemand": MessageLookupByLibrary.simpleMessage("按需运行"),
     "onDemandDesc": MessageLookupByLibrary.simpleMessage("配置程序特定场景运行状态"),
@@ -657,27 +701,53 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("密码"),
     "paste": MessageLookupByLibrary.simpleMessage("粘贴"),
     "pay": MessageLookupByLibrary.simpleMessage("支付"),
+    "payBindHint": MessageLookupByLibrary.simpleMessage(
+      "请先绑定 Telegram，然后返回应用。",
+    ),
     "payCard": MessageLookupByLibrary.simpleMessage("用银行卡支付"),
     "payCardSbp": MessageLookupByLibrary.simpleMessage("俄罗斯银行卡或SBP"),
     "payCardSbpButton": MessageLookupByLibrary.simpleMessage("用银行卡或 SBP 付款"),
     "payCardSbpDesc": MessageLookupByLibrary.simpleMessage(
       "通过 FreeKassa 支付服务，使用俄罗斯银行卡或 SBP 以卢布付款。付款后立即开通。",
     ),
+    "payChanged": MessageLookupByLibrary.simpleMessage("价格已变更，请重新打开套餐并核对金额。"),
+    "payCredit": MessageLookupByLibrary.simpleMessage("账户余额"),
     "payExact": MessageLookupByLibrary.simpleMessage("请准确发送此金额——我们靠它识别您的付款。"),
     "payExchangeWarn": MessageLookupByLibrary.simpleMessage(
       "从交易所付款？交易所会扣提币手续费——到账金额必须正好是这个数。",
     ),
+    "payExternalInfo": MessageLookupByLibrary.simpleMessage(
+      "完成支付后请返回应用。使用余额需要登录 Mgla。",
+    ),
+    "payIntlCard": MessageLookupByLibrary.simpleMessage("国际银行卡"),
+    "payManualInfo": m34,
+    "payMethodsTitle": MessageLookupByLibrary.simpleMessage("支付方式"),
     "payOnSite": MessageLookupByLibrary.simpleMessage("在网站支付"),
+    "payRefresh": MessageLookupByLibrary.simpleMessage("查看订阅"),
+    "payRequest": MessageLookupByLibrary.simpleMessage("提交申请"),
+    "payRuCard": MessageLookupByLibrary.simpleMessage("俄罗斯银行卡"),
+    "paySbpDirect": MessageLookupByLibrary.simpleMessage("SBP"),
     "paySkins": MessageLookupByLibrary.simpleMessage("Steam 皮肤"),
     "paySkinsButton": MessageLookupByLibrary.simpleMessage("选择皮肤"),
-    "paySkinsDesc": m28,
+    "paySkinsDesc": m35,
+    "payStarsDirect": MessageLookupByLibrary.simpleMessage("Telegram 星币"),
+    "payUnavailable": MessageLookupByLibrary.simpleMessage("此方式暂不可用，请选择其他方式。"),
+    "payUpdated": MessageLookupByLibrary.simpleMessage("订阅已更新"),
     "payUsdt": MessageLookupByLibrary.simpleMessage("用 USDT 支付"),
+    "payWaiting": MessageLookupByLibrary.simpleMessage("订阅尚未更新，请稍后再查看。"),
     "paymentNotSeen": MessageLookupByLibrary.simpleMessage(
       "网络上暂时还看不到这笔转账。转账最多需要几分钟，请稍后再试。",
     ),
     "paymentReceived": MessageLookupByLibrary.simpleMessage("已收到付款"),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("从相册选择"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("窗口置顶"),
+    "planDevices": MessageLookupByLibrary.simpleMessage("设备数"),
+    "planGb": MessageLookupByLibrary.simpleMessage("GB"),
+    "planMonth": MessageLookupByLibrary.simpleMessage("1 个月"),
+    "planQuarter": MessageLookupByLibrary.simpleMessage("3 个月"),
+    "planTraffic": MessageLookupByLibrary.simpleMessage("流量"),
+    "planUnlimited": MessageLookupByLibrary.simpleMessage("不限流量"),
+    "planYear": MessageLookupByLibrary.simpleMessage("12 个月"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("请绑定WebDAV"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage("请输入脚本名称"),
     "pleaseUploadValidQrcode": MessageLookupByLibrary.simpleMessage(
@@ -685,7 +755,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "port": MessageLookupByLibrary.simpleMessage("端口"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("请输入不同的端口"),
-    "portTip": m29,
+    "portTip": m36,
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("优先使用DOH的http/3"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("前置条件"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("请按下按键"),
@@ -712,7 +782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profiles": MessageLookupByLibrary.simpleMessage("配置"),
     "profilesSort": MessageLookupByLibrary.simpleMessage("配置排序"),
     "project": MessageLookupByLibrary.simpleMessage("项目"),
-    "promoApplied": m30,
+    "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("使用"),
     "promoCode": MessageLookupByLibrary.simpleMessage("优惠码"),
     "promoErrOff": MessageLookupByLibrary.simpleMessage("此优惠码已失效"),
@@ -723,7 +793,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("外部资源"),
     "proxies": MessageLookupByLibrary.simpleMessage("代理"),
-    "proxiesCount": m31,
+    "proxiesCount": m38,
     "proxiesEmpty": MessageLookupByLibrary.simpleMessage("代理为空"),
     "proxyChains": MessageLookupByLibrary.simpleMessage("代理链"),
     "proxyDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
@@ -891,7 +961,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("规则集"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("规则目标"),
     "rules": MessageLookupByLibrary.simpleMessage("规则"),
-    "rulesCount": m32,
+    "rulesCount": m39,
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否保存更改？"),
     "savedIt": MessageLookupByLibrary.simpleMessage("我已保存"),
@@ -902,7 +972,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("滚动到已选"),
     "search": MessageLookupByLibrary.simpleMessage("搜索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m33,
+    "secondsCount": m40,
     "selectAll": MessageLookupByLibrary.simpleMessage("全选"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "选择 MATCH-TARGET",
@@ -913,7 +983,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage("请选择分流策略"),
     "selectSubRule": MessageLookupByLibrary.simpleMessage("请选择子规则"),
     "selected": MessageLookupByLibrary.simpleMessage("已选择"),
-    "selectedCountTitle": m34,
+    "selectedCountTitle": m41,
     "sendLetter": MessageLookupByLibrary.simpleMessage("发送邮件"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("自动（最快）"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("繁忙"),
@@ -975,8 +1045,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscription": MessageLookupByLibrary.simpleMessage("订阅"),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("详情"),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("订阅信息"),
-    "subscriptionUntil": m35,
-    "subscriptionUntilDays": m36,
+    "subscriptionUntil": m42,
+    "subscriptionUntilDays": m43,
     "suspended": MessageLookupByLibrary.simpleMessage("挂起中..."),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
     "system": MessageLookupByLibrary.simpleMessage("系统"),
@@ -1009,21 +1079,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalTraffic": MessageLookupByLibrary.simpleMessage("总流量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
+    "trialAgain": MessageLookupByLibrary.simpleMessage("重新试用"),
+    "trialAgainHint": MessageLookupByLibrary.simpleMessage(
+      "请使用原来的密钥。连接 VPN 后开始计时。",
+    ),
     "trialButton": MessageLookupByLibrary.simpleMessage("试用"),
+    "trialCheckMail": MessageLookupByLibrary.simpleMessage("我已验证邮箱"),
+    "trialContact": MessageLookupByLibrary.simpleMessage(
+      "验证邮箱或绑定 Telegram 即可开始免费试用。",
+    ),
     "trialDesc": MessageLookupByLibrary.simpleMessage(
       "使用俄罗斯银行卡或 SBP 支付。每个账户、Telegram 和银行卡仅限试用一次。",
+    ),
+    "trialEmailOk": MessageLookupByLibrary.simpleMessage(
+      "邮箱已验证。试用无需 Telegram 或银行卡。",
     ),
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "无需付款，无需银行卡。每人仅限试用一次。",
     ),
-    "trialFreeOffer": m37,
+    "trialFreeOffer": m44,
     "trialGranted": MessageLookupByLibrary.simpleMessage("试用已开启，可以连接了"),
+    "trialMailNext": MessageLookupByLibrary.simpleMessage(
+      "打开邮件中的链接并确认登录，然后返回此处开始试用。",
+    ),
     "trialNeedTelegram": MessageLookupByLibrary.simpleMessage(
       "请先绑定 Telegram：我们据此确保每人仅试用一次。",
     ),
-    "trialOffer": m38,
+    "trialNotVerified": MessageLookupByLibrary.simpleMessage(
+      "邮箱尚未验证。请打开邮件中的链接并确认。",
+    ),
+    "trialOffer": m45,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("试用期"),
-    "trialPromo": m39,
+    "trialPromo": m46,
+    "trialViaEmail": MessageLookupByLibrary.simpleMessage("使用邮箱领取"),
+    "trialWaiting": MessageLookupByLibrary.simpleMessage("连接后开始试用"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunDesc": MessageLookupByLibrary.simpleMessage("仅在管理员模式生效"),
     "turnOff": MessageLookupByLibrary.simpleMessage("关闭"),
@@ -1037,7 +1126,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "此手机上还没有 Mgla 访问密钥。请添加密钥，或在浏览器中登录 mgla.app/tv。",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("新代码"),
-    "tvOrEnterCode": m40,
+    "tvOrEnterCode": m47,
     "tvScanQr": MessageLookupByLibrary.simpleMessage("用手机相机扫描二维码"),
     "tvWaiting": MessageLookupByLibrary.simpleMessage("正在等待手机确认…"),
     "txHashLabel": MessageLookupByLibrary.simpleMessage("交易哈希（0x…）"),
@@ -1063,7 +1152,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过URL获取配置文件"),
-    "urlTip": m41,
+    "urlTip": m48,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("地址"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("金额"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("网络"),
@@ -1087,7 +1176,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV配置"),
     "website": MessageLookupByLibrary.simpleMessage("官网"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("白名单模式"),
-    "yearsAgo": m42,
+    "yearsAgo": m49,
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
   };
 }

@@ -341,16 +341,42 @@ class Request {
 
   Future<Result<AccountStatus>> accountStatus(String key) => _api(
     '/status',
-    query: {'key': key, 'cur': currency()},
+    query: {'key': key, 'cur': currency(), 'catalog': '1'},
     parse: AccountStatus.fromJson,
   );
 
-  Future<Result<UsdtInvoice>> createUsdtInvoice(String key, String plan) =>
-      _api(
-        '/pay/usdt',
-        form: {'key': key, 'plan': plan, 'cur': currency()},
-        parse: UsdtInvoice.fromJson,
-      );
+  Future<Result<UsdtInvoice>> createUsdtInvoice(
+    String key,
+    String plan, {
+    double? expected,
+  }) => _api(
+    '/pay/usdt',
+    form: {'key': key, 'plan': plan, 'cur': currency(), 'expected': ?expected},
+    parse: UsdtInvoice.fromJson,
+  );
+
+  Future<Result<String>> startPayment(
+    String key,
+    Plan plan,
+    String method,
+    num expected,
+  ) => _api(
+    '/pay/start',
+    form: {
+      'key': key,
+      'plan': plan.code,
+      'cur': plan.cur,
+      'method': method,
+      'expected': expected,
+    },
+    parse: (data) {
+      final url = data['url'];
+      final uri = url is String ? Uri.tryParse(url) : null;
+      return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+          ? uri.toString()
+          : null;
+    },
+  );
 
   /// Ссылка на оплату картой. Приложение её ОТКРЫВАЕТ: страница оплаты принадлежит платёжной
   /// системе, и показывать её внутри значило бы просить ввести карту в окне без адресной
@@ -385,23 +411,47 @@ class Request {
 
   /// Промокод. В ответе свежий статус: пробный уже с неделей и кодом.
   Future<Result<AccountStatus>> redeemPromo(String key, String code) => _api(
-    '/promo',
+    '/promo?catalog=1',
     form: {'key': key, 'code': code, 'cur': currency()},
     parse: AccountStatus.fromJson,
   );
 
-  Future<Result<TrialStart>> createTrialPayment(String key) =>
-      _api('/pay/trial', form: {'key': key}, parse: TrialStart.fromJson);
+  Future<Result<TrialStart>> createTrialPayment(
+    String key, {
+    bool email = false,
+  }) async {
+    String? install;
+    if (email) {
+      final prefs = await preferences.sharedPreferencesCompleter.future;
+      install = prefs?.getString('trialInstall');
+      if (install == null && prefs != null) {
+        install = uuidV4.replaceAll('-', '');
+        await prefs.setString('trialInstall', install);
+      }
+    }
+    return _api(
+      '/pay/trial',
+      form: {'key': key, 'install': ?install},
+      parse: TrialStart.fromJson,
+    );
+  }
 
   /// Счёт на оплату монетой. Живой счёт на тот же тариф и монету сервер отдаёт повторно:
   /// обновлённый экран не должен показать новую сумму, когда старая уже отправлена.
   Future<Result<CryptoInvoice>> createCryptoInvoice(
     String key,
     String plan,
-    String coin,
-  ) => _api(
+    String coin, {
+    double? expected,
+  }) => _api(
     '/pay/crypto',
-    form: {'key': key, 'plan': plan, 'coin': coin, 'cur': currency()},
+    form: {
+      'key': key,
+      'plan': plan,
+      'coin': coin,
+      'cur': currency(),
+      'expected': ?expected,
+    },
     parse: CryptoInvoice.fromJson,
   );
 

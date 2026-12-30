@@ -23,7 +23,21 @@ class Plan {
   /// 'rub' | 'usd' — валюта [price] (запрос несёт cur по языку приложения, 14-10).
   final String cur;
 
+  final int? devices;
+  final int? traffic;
+  final double? rub;
+  final int? stars;
+  final double? lava;
+  final double? balancePrice;
+
   const Plan({
+    this.devices,
+    this.traffic,
+    this.rub,
+    this.stars,
+    this.lava,
+    this.balancePrice,
+
     required this.code,
     required this.days,
     required this.usd,
@@ -50,6 +64,16 @@ class Plan {
     if (code is! String || days is! int) return null;
     final cur = json['cur'];
     return Plan(
+      devices: json['dev'] is num ? (json['dev'] as num).toInt() : null,
+      traffic: json['quota_gb'] is num
+          ? (json['quota_gb'] as num).toInt()
+          : null,
+      rub: json['rub'] is num ? (json['rub'] as num).toDouble() : null,
+      stars: json['stars'] is num ? (json['stars'] as num).toInt() : null,
+      lava: json['lava'] is num ? (json['lava'] as num).toDouble() : null,
+      balancePrice: json['balance_price'] is num
+          ? (json['balance_price'] as num).toDouble()
+          : null,
       code: code,
       days: days,
       usd: (json['usd'] as num?)?.toDouble() ?? 0,
@@ -116,7 +140,36 @@ class AccountStatus {
   /// «Итог пробного» / «VPN выключился» с тарифами (сервер с 07-12, Ф3 конверсии). null — показывать нечего.
   final AccountNotice? notice;
 
+  final List<String>? rubMethods;
+  final bool telegramLinked;
+  final bool trialWaiting;
+  final bool? emailLinked;
+  final int? deviceLimit;
+  final String? accessKind;
+  bool get isTrial => trialWaiting || accessKind == 'trial';
+  bool get trialEnded => !active && accessKind == 'trial_ended';
+  final bool manualSkins;
+  final String? currentPlan;
+
+  bool get hasCatalog => rubMethods != null;
+
+  bool extendedSince(AccountStatus previous) {
+    if (key != previous.key || !active || trialWaiting) return false;
+    final before = previous.expiresAt;
+    final after = expiresAt;
+    return !previous.active ||
+        (after != null && before != null && after.isAfter(before));
+  }
+
   const AccountStatus({
+    this.rubMethods,
+    this.telegramLinked = false,
+    this.trialWaiting = false,
+    this.emailLinked,
+    this.deviceLimit,
+    this.accessKind,
+    this.manualSkins = false,
+    this.currentPlan,
     required this.key,
     required this.active,
     required this.blocked,
@@ -140,8 +193,36 @@ class AccountStatus {
     if (key is! String || key.isEmpty) return null;
     final methods = json['methods'];
     final expire = json['expires_at'];
-    final plans = Plan.listFrom(json['plans']);
+    final checkout = json['checkout'];
+    final offers = checkout is Map
+        ? Plan.listFrom(
+            checkout['offers'],
+          ).where((p) => p.devices != null && p.price != null).toList()
+        : const <Plan>[];
+    final catalog =
+        checkout is Map && checkout['rub_methods'] is List && offers.isNotEmpty
+        ? checkout
+        : null;
+    final plans = catalog == null ? Plan.listFrom(json['plans']) : offers;
     return AccountStatus(
+      rubMethods: (catalog?['rub_methods'] as List?)
+          ?.whereType<String>()
+          .toList(),
+      manualSkins: catalog?['manual_skins'] == true,
+      trialWaiting: json['trial_waiting'] == true,
+      emailLinked: catalog?['email_linked'] is bool
+          ? catalog!['email_linked'] as bool
+          : null,
+      deviceLimit: catalog?['device_limit'] is int
+          ? catalog!['device_limit'] as int
+          : null,
+      accessKind: catalog?['access_kind'] is String
+          ? catalog!['access_kind'] as String
+          : null,
+      telegramLinked: catalog?['telegram'] == true,
+      currentPlan: catalog?['current'] is String
+          ? catalog!['current'] as String
+          : null,
       key: key,
       active: json['active'] == true,
       blocked: json['blocked'] == true,
@@ -252,7 +333,7 @@ class AccountNotice {
   }
 }
 
-/// Пробный, который сервер продаёт ЭТОМУ аккаунту: без телеграма — только после привязки.
+/// Способ получения пробного определяет сервер для текущего аккаунта.
 /// [free] (10-11, VPN_TRIAL_FREE / Новый год): дни выдаются сразу, без кассы.
 @immutable
 class TrialOffer {
@@ -260,6 +341,9 @@ class TrialOffer {
   final int days;
   final String? promo;
   final bool needTelegram;
+  final bool emailTrial;
+  final bool verifiedEmail;
+  final bool retry;
   final bool free;
 
   const TrialOffer({
@@ -267,6 +351,9 @@ class TrialOffer {
     required this.days,
     this.promo,
     this.needTelegram = false,
+    this.emailTrial = false,
+    this.verifiedEmail = false,
+    this.retry = false,
     this.free = false,
   });
 
@@ -287,6 +374,9 @@ class TrialOffer {
       days: days,
       promo: promo is String && promo.isNotEmpty ? promo : null,
       needTelegram: json['need_tg'] == true,
+      emailTrial: free && json['email_trial'] == true,
+      verifiedEmail: free && json['via'] == 'email',
+      retry: free && (json['retry'] == true || json['rearm'] == true),
       free: free,
     );
   }
@@ -375,11 +465,13 @@ class NewAccount {
   /// паролю. Показать её человеку обязаны сразу — иначе он не узнает о ней никогда, а без неё
   /// на сайт с другого устройства уже не войти.
   final String loginUrl;
+  final TrialOffer? trial;
 
   const NewAccount({
     required this.key,
     required this.subUrl,
     required this.loginUrl,
+    this.trial,
   });
 
   static NewAccount? fromJson(Object? json) {
@@ -388,6 +480,7 @@ class NewAccount {
     final subUrl = json['sub_url'];
     if (key is! String || key.isEmpty || subUrl is! String) return null;
     return NewAccount(
+      trial: TrialOffer.fromJson(json['trial_offer']),
       key: key,
       subUrl: subUrl,
       loginUrl: json['login_url'] is String ? json['login_url'] as String : '',

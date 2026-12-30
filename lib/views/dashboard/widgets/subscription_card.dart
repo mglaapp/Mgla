@@ -32,10 +32,24 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
   bool _loaded = false;
   bool _failed = false;
   bool _busy = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted && !_busy && ModalRoute.of(context)?.isCurrent != false) {
+          unawaited(_load());
+        }
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
@@ -58,7 +72,9 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     // Ключ сменился, пока шёл запрос: этот ответ про чужой срок, его перезапишет новый.
     if (!mounted || _loadedKey != key) return;
     final before = _status;
-    if (result.isSuccess && accessJustAppeared(before, result.data)) {
+    if (result.isSuccess &&
+        (accessJustAppeared(before, result.data) ||
+            (before != null && result.data!.extendedSince(before)))) {
       unawaited(refreshAccountProfile(ref, key));
     }
     setState(() {
@@ -70,7 +86,8 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     });
   }
 
-  Future<Plan?> _pickPlan(List<Plan> plans) async {
+  Future<Plan?> _pickPlan(AccountStatus status) async {
+    final plans = status.plans;
     if (plans.length == 1) return plans.first;
     final l = context.appLocalizations;
     return showDialog<Plan>(
@@ -78,19 +95,31 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
       builder: (dialogContext) => SimpleDialog(
         title: Text(l.choosePlan),
         children: [
-          for (final plan in plans)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(plan),
-              child: Row(
-                children: [
-                  Expanded(child: Text(plan.title)),
-                  Text(
-                    plan.priceText,
-                    style: dialogContext.textTheme.titleSmall?.toBold,
-                  ),
-                ],
+          if (status.hasCatalog)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: 360,
+                child: PlanSelector(
+                  status: status,
+                  onSelect: (plan) => Navigator.of(dialogContext).pop(plan),
+                ),
               ),
-            ),
+            )
+          else
+            for (final plan in plans)
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(dialogContext).pop(plan),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(plan.title)),
+                    Text(
+                      plan.priceText,
+                      style: dialogContext.textTheme.titleSmall?.toBold,
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );
@@ -132,7 +161,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
 
   Future<void> _renew(AccountStatus status) async {
     final key = _loadedKey;
-    if (key == null) return;
+    if (key == null || key != status.key) return;
     final notice = visibleNotice(status);
     if (notice != null) {
       final button = await _pickNotice(notice);
@@ -150,7 +179,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
       return;
     }
     if (status.plans.isEmpty) return _openDetails();
-    final plan = await _pickPlan(status.plans);
+    final plan = await _pickPlan(status);
     if (plan == null || !mounted) return;
     setState(() => _busy = true);
     await openPayment(context, status, plan, key);
@@ -280,6 +309,13 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                 ? MglaPalette.warn
                 : null,
           );
+    if (status.trialWaiting) return (l.trialWaiting, scheme.primary, action);
+    final notice = visibleNotice(status);
+    if (notice != null &&
+        notice.kind == 'shock' &&
+        notice.planButtons.isNotEmpty) {
+      return (notice.planButtons.first.text, scheme.primary, action);
+    }
     final expire = status.expiresAt;
     if (!status.active || expire == null) {
       return (l.accessNotPaid, scheme.error, action);

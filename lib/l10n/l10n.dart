@@ -6360,6 +6360,476 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Devices`
+  String get planDevices {
+    return Intl.message('Devices', name: 'planDevices', desc: '', args: []);
+  }
+
+  /// `Data`
+  String get planTraffic {
+    return Intl.message('Data', name: 'planTraffic', desc: '', args: []);
+  }
+
+  /// `Unlimited`
+  String get planUnlimited {
+    return Intl.message('Unlimited', name: 'planUnlimited', desc: '', args: []);
+  }
+
+  /// `GB`
+  String get planGb {
+    return Intl.message('GB', name: 'planGb', desc: '', args: []);
+  }
+
+  /// `1 month`
+  String get planMonth {
+    return Intl.message('1 month', name: 'planMonth', desc: '', args: []);
+  }
+
+  /// `3 months`
+  String get planQuarter {
+    return Intl.message('3 months', name: 'planQuarter', desc: '', args: []);
+  }
+
+  /// `12 months`
+  String get planYear {
+    return Intl.message('12 months', name: 'planYear', desc: '', args: []);
+  }
+
+  /// `SBP`
+  String get paySbpDirect {
+    return Intl.message('SBP', name: 'paySbpDirect', desc: '', args: []);
+  }
+
+  /// `Russian card`
+  String get payRuCard {
+    return Intl.message('Russian card', name: 'payRuCard', desc: '', args: []);
+  }
+
+  /// `International card`
+  String get payIntlCard {
+    return Intl.message(
+      'International card',
+      name: 'payIntlCard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Telegram Stars`
+  String get payStarsDirect {
+    return Intl.message(
+      'Telegram Stars',
+      name: 'payStarsDirect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account balance`
+  String get payCredit {
+    return Intl.message(
+      'Account balance',
+      name: 'payCredit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Payment options`
+  String get payMethodsTitle {
+    return Intl.message(
+      'Payment options',
+      name: 'payMethodsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm payment with the provider, then return here. Sign in to Mgla to use your balance.`
+  String get payExternalInfo {
+    return Intl.message(
+      'Confirm payment with the provider, then return here. Sign in to Mgla to use your balance.',
+      name: 'payExternalInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link Telegram to use this method, then return here.`
+  String get payBindHint {
+    return Intl.message(
+      'Link Telegram to use this method, then return here.',
+      name: 'payBindHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send a request for {price}. We’ll arrange the trade in Telegram.`
+  String payManualInfo(Object price) {
+    return Intl.message(
+      'Send a request for $price. We’ll arrange the trade in Telegram.',
+      name: 'payManualInfo',
+      desc: '',
+      args: [price],
+    );
+  }
+
+  /// `Send request`
+  String get payRequest {
+    return Intl.message('Send request', name: 'payRequest', desc: '', args: []);
+  }
+
+  /// `Check subscription`
+  String get payRefresh {
+    return Intl.message(
+      'Check subscription',
+      name: 'payRefresh',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No change yet. Check again in a few minutes.`
+  String get payWaiting {
+    return Intl.message(
+      'No change yet. Check again in a few minutes.',
+      name: 'payWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription updated`
+  String get payUpdated {
+    return Intl.message(
+      'Subscription updated',
+      name: 'payUpdated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This method is unavailable. Choose another one.`
+  String get payUnavailable {
+    return Intl.message(
+      'This method is unavailable. Choose another one.',
+      name: 'payUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The price changed. Reopen the plan to check the total.`
+  String get payChanged {
+    return Intl.message(
+      'The price changed. Reopen the plan to check the total.',
+      name: 'payChanged',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start with email`
+  String get trialViaEmail {
+    return Intl.message(
+      'Start with email',
+      name: 'trialViaEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify your email or link Telegram to start your free trial.`
+  String get trialContact {
+    return Intl.message(
+      'Verify your email or link Telegram to start your free trial.',
+      name: 'trialContact',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I verified my email`
+  String get trialCheckMail {
+    return Intl.message(
+      'I verified my email',
+      name: 'trialCheckMail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open the link in the email and confirm. Return here to start your trial.`
+  String get trialMailNext {
+    return Intl.message(
+      'Open the link in the email and confirm. Return here to start your trial.',
+      name: 'trialMailNext',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email verification is still pending.`
+  String get trialNotVerified {
+    return Intl.message(
+      'Email verification is still pending.',
+      name: 'trialNotVerified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get trialAgain {
+    return Intl.message('Try again', name: 'trialAgain', desc: '', args: []);
+  }
+
+  /// `You can use the same key. Turn on the VPN to start your trial.`
+  String get trialAgainHint {
+    return Intl.message(
+      'You can use the same key. Turn on the VPN to start your trial.',
+      name: 'trialAgainHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trial starts when you connect`
+  String get trialWaiting {
+    return Intl.message(
+      'Trial starts when you connect',
+      name: 'trialWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email verified. Start your free trial without Telegram or a card.`
+  String get trialEmailOk {
+    return Intl.message(
+      'Email verified. Start your free trial without Telegram or a card.',
+      name: 'trialEmailOk',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try for free`
+  String get homeTrial {
+    return Intl.message('Try for free', name: 'homeTrial', desc: '', args: []);
+  }
+
+  /// `Create an account and confirm your email or Telegram. No card needed.`
+  String get homeTrialIntro {
+    return Intl.message(
+      'Create an account and confirm your email or Telegram. No card needed.',
+      name: 'homeTrialIntro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I already have a subscription`
+  String get homeExisting {
+    return Intl.message(
+      'I already have a subscription',
+      name: 'homeExisting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect VPN`
+  String get homeConnect {
+    return Intl.message('Connect VPN', name: 'homeConnect', desc: '', args: []);
+  }
+
+  /// `Disconnect VPN`
+  String get homeDisconnect {
+    return Intl.message(
+      'Disconnect VPN',
+      name: 'homeDisconnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `My account`
+  String get homeCabinet {
+    return Intl.message('My account', name: 'homeCabinet', desc: '', args: []);
+  }
+
+  /// `Access until {date}`
+  String homeAccess(Object date) {
+    return Intl.message(
+      'Access until $date',
+      name: 'homeAccess',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Trial · {time} left`
+  String homeTrialTime(Object time) {
+    return Intl.message(
+      'Trial · $time left',
+      name: 'homeTrialTime',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `less than a day`
+  String get homeLessDay {
+    return Intl.message(
+      'less than a day',
+      name: 'homeLessDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your trial has ended`
+  String get homeTrialEnd {
+    return Intl.message(
+      'Your trial has ended',
+      name: 'homeTrialEnd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription expired`
+  String get homeExpired {
+    return Intl.message(
+      'Subscription expired',
+      name: 'homeExpired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{value} GB left`
+  String homeRemaining(Object value) {
+    return Intl.message(
+      '$value GB left',
+      name: 'homeRemaining',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `{value} GB used`
+  String homeUsed(Object value) {
+    return Intl.message(
+      '$value GB used',
+      name: 'homeUsed',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `Linked`
+  String get homeLinked {
+    return Intl.message('Linked', name: 'homeLinked', desc: '', args: []);
+  }
+
+  /// `Not linked`
+  String get homeUnlinked {
+    return Intl.message('Not linked', name: 'homeUnlinked', desc: '', args: []);
+  }
+
+  /// `Sign-in methods`
+  String get homeMethods {
+    return Intl.message(
+      'Sign-in methods',
+      name: 'homeMethods',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manage sign-in methods in your account at mgla.app.`
+  String get homeOnSite {
+    return Intl.message(
+      'Manage sign-in methods in your account at mgla.app.',
+      name: 'homeOnSite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn on VPN on the home screen. Your trial starts with your first connection.`
+  String get homeTrialReady {
+    return Intl.message(
+      'Turn on VPN on the home screen. Your trial starts with your first connection.',
+      name: 'homeTrialReady',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile download failed. Retry or save the sign-in link below.`
+  String get homeRetryProfile {
+    return Intl.message(
+      'Profile download failed. Retry or save the sign-in link below.',
+      name: 'homeRetryProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check link status`
+  String get homeVerify {
+    return Intl.message(
+      'Check link status',
+      name: 'homeVerify',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Up to {count} devices`
+  String homeLimit(Object count) {
+    return Intl.message(
+      'Up to $count devices',
+      name: 'homeLimit',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{value} GB total`
+  String homeTotal(Object value) {
+    return Intl.message(
+      '$value GB total',
+      name: 'homeTotal',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `Choose a plan below to reconnect to VPN.`
+  String get homePick {
+    return Intl.message(
+      'Choose a plan below to reconnect to VPN.',
+      name: 'homePick',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account blocked`
+  String get homeBlocked {
+    return Intl.message(
+      'Account blocked',
+      name: 'homeBlocked',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

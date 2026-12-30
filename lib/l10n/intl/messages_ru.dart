@@ -58,72 +58,87 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m14(name) => "${name}: обновлено";
 
-  static String m15(count) =>
+  static String m15(date) => "Доступ до ${date}";
+
+  static String m16(count) => "До ${count} устройств";
+
+  static String m17(value) => "Осталось ${value} ГБ";
+
+  static String m18(value) => "Всего ${value} ГБ";
+
+  static String m19(time) => "Пробный · ещё ${time}";
+
+  static String m20(value) => "Использовано ${value} ГБ";
+
+  static String m21(count) =>
       "${Intl.plural(count, one: '${count} час назад', few: '${count} часа назад', many: '${count} часов назад', other: '${count} часа назад')}";
 
-  static String m16(count) =>
+  static String m22(count) =>
       "${Intl.plural(count, one: '${count} час', few: '${count} часа', many: '${count} часов', other: '${count} часа')}";
 
-  static String m17(target) => "${target} — недопустимая политика";
+  static String m23(target) => "${target} — недопустимая политика";
 
-  static String m18(proxyName) => "${proxyName} — недопустимый прокси";
+  static String m24(proxyName) => "${proxyName} — недопустимый прокси";
 
-  static String m19(providerName) =>
+  static String m25(providerName) =>
       "${providerName} — недопустимый провайдер прокси";
 
-  static String m20(subRule) => "${subRule} — недопустимый SUB_RULE";
+  static String m26(subRule) => "${subRule} — недопустимый SUB_RULE";
 
-  static String m21(appName) =>
+  static String m27(appName) =>
       "1. Откройте Системные настройки > Конфиденциальность и безопасность\n2. Выберите Службы геолокации\n3. Найдите и отметьте ${appName} в списке\n\nПосле настройки вернитесь в приложение и продолжайте работу. Спасибо за сотрудничество.";
 
-  static String m22(label, max) => "«${label}» — не более ${max} символов";
+  static String m28(label, max) => "«${label}» — не более ${max} символов";
 
-  static String m23(count) =>
+  static String m29(count) =>
       "${Intl.plural(count, one: '${count} минуту назад', few: '${count} минуты назад', many: '${count} минут назад', other: '${count} минуты назад')}";
 
-  static String m24(count) =>
+  static String m30(count) =>
       "${Intl.plural(count, one: '${count} месяц назад', few: '${count} месяца назад', many: '${count} месяцев назад', other: '${count} месяца назад')}";
 
-  static String m25(count) =>
+  static String m31(count) =>
       "${Intl.plural(count, one: '${count} сеть', few: '${count} сети', many: '${count} сетей', other: '${count} сети')}";
 
-  static String m26(label) => "Пока нет: ${label}";
+  static String m32(label) => "Пока нет: ${label}";
 
-  static String m27(label) => "Значение «${label}» должно быть числом";
+  static String m33(label) => "Значение «${label}» должно быть числом";
 
-  static String m28(price) =>
+  static String m34(price) =>
+      "Оставьте заявку на ${price}. Обмен согласуем с вами в Telegram.";
+
+  static String m35(price) =>
       "Через наш сервис OmniSkin: войдёте через Steam, отметите предметы на сумму не меньше ${price}, бот пришлёт обмен. Остаток сверх цены ляжет на баланс.";
 
-  static String m29(label) =>
+  static String m36(label) =>
       "Значение «${label}» должно быть от 1024 до 49151";
 
-  static String m30(code) => "Промокод ${code} принят";
+  static String m37(code) => "Промокод ${code} принят";
 
-  static String m31(count) => "${count} прокси";
+  static String m38(count) => "${count} прокси";
 
-  static String m32(count) =>
+  static String m39(count) =>
       "${Intl.plural(count, one: '${count} правило', few: '${count} правила', many: '${count} правил', other: '${count} правила')}";
 
-  static String m33(count) =>
+  static String m40(count) =>
       "${Intl.plural(count, one: '${count} секунда', few: '${count} секунды', many: '${count} секунд', other: '${count} секунды')}";
 
-  static String m34(count) => "Выбрано: ${count}";
+  static String m41(count) => "Выбрано: ${count}";
 
-  static String m35(date) => "до ${date}";
+  static String m42(date) => "до ${date}";
 
-  static String m36(days, date) => "${days} дн. · до ${date}";
+  static String m43(days, date) => "${days} дн. · до ${date}";
 
-  static String m37(days) => "${days} бесплатно";
+  static String m44(days) => "${days} бесплатно";
 
-  static String m38(days, price) => "${days} за ${price} ₽";
+  static String m45(days, price) => "${days} за ${price} ₽";
 
-  static String m39(code) => "по промокоду ${code}";
+  static String m46(code) => "по промокоду ${code}";
 
-  static String m40(site) => "или откройте ${site} на телефоне и введите код";
+  static String m47(site) => "или откройте ${site} на телефоне и введите код";
 
-  static String m41(label) => "Значение «${label}» должно быть URL";
+  static String m48(label) => "Значение «${label}» должно быть URL";
 
-  static String m42(count) =>
+  static String m49(count) =>
       "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -653,6 +668,44 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "hideFromList": MessageLookupByLibrary.simpleMessage("Скрыть из списка"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Скрыть пароль"),
+    "homeAccess": m15,
+    "homeBlocked": MessageLookupByLibrary.simpleMessage("Аккаунт заблокирован"),
+    "homeCabinet": MessageLookupByLibrary.simpleMessage("Личный кабинет"),
+    "homeConnect": MessageLookupByLibrary.simpleMessage("Подключить VPN"),
+    "homeDisconnect": MessageLookupByLibrary.simpleMessage("Отключить VPN"),
+    "homeExisting": MessageLookupByLibrary.simpleMessage(
+      "У меня уже есть подписка",
+    ),
+    "homeExpired": MessageLookupByLibrary.simpleMessage("Подписка закончилась"),
+    "homeLessDay": MessageLookupByLibrary.simpleMessage("меньше суток"),
+    "homeLimit": m16,
+    "homeLinked": MessageLookupByLibrary.simpleMessage("Привязано"),
+    "homeMethods": MessageLookupByLibrary.simpleMessage("Способы входа"),
+    "homeOnSite": MessageLookupByLibrary.simpleMessage(
+      "Изменить способы входа можно в кабинете на mgla.app.",
+    ),
+    "homePick": MessageLookupByLibrary.simpleMessage(
+      "Выберите тариф ниже, чтобы снова подключиться к VPN.",
+    ),
+    "homeRemaining": m17,
+    "homeRetryProfile": MessageLookupByLibrary.simpleMessage(
+      "Не удалось загрузить профиль. Повторите загрузку или сохраните ссылку входа ниже.",
+    ),
+    "homeTotal": m18,
+    "homeTrial": MessageLookupByLibrary.simpleMessage("Попробовать бесплатно"),
+    "homeTrialEnd": MessageLookupByLibrary.simpleMessage(
+      "Пробный период закончился",
+    ),
+    "homeTrialIntro": MessageLookupByLibrary.simpleMessage(
+      "Создайте аккаунт и подтвердите почту или Telegram. Карта не нужна.",
+    ),
+    "homeTrialReady": MessageLookupByLibrary.simpleMessage(
+      "Включите VPN на главном экране. Отсчёт начнётся после первого подключения.",
+    ),
+    "homeTrialTime": m19,
+    "homeUnlinked": MessageLookupByLibrary.simpleMessage("Не привязано"),
+    "homeUsed": m20,
+    "homeVerify": MessageLookupByLibrary.simpleMessage("Проверить привязку"),
     "host": MessageLookupByLibrary.simpleMessage("Хост"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("Добавить записи hosts"),
     "hotkeyConflict": MessageLookupByLibrary.simpleMessage(
@@ -663,8 +716,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Управление приложением с клавиатуры",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("часов"),
-    "hoursAgo": m15,
-    "hoursCount": m16,
+    "hoursAgo": m21,
+    "hoursCount": m22,
     "iPaid": MessageLookupByLibrary.simpleMessage("Я оплатил"),
     "icon": MessageLookupByLibrary.simpleMessage("Значок"),
     "iconRecords": MessageLookupByLibrary.simpleMessage("История значков"),
@@ -707,9 +760,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Нужно разрешение на установку",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -735,10 +789,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidBackupFile": MessageLookupByLibrary.simpleMessage(
       "Недопустимый файл резервной копии",
     ),
-    "invalidPolicy": m17,
-    "invalidProxy": m18,
-    "invalidProxyProvider": m19,
-    "invalidSubRule": m20,
+    "invalidPolicy": m23,
+    "invalidProxy": m24,
+    "invalidProxyProvider": m25,
+    "invalidSubRule": m26,
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/CIDR"),
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "При включении можно принимать трафик IPv6",
@@ -789,7 +843,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "По требованию системы для получения имени сети Wi-Fi необходимо разрешение на геолокацию. На Android выберите «Разрешить всегда», иначе имя сети Wi-Fi нельзя получить, пока приложение в фоне.",
     ),
-    "locationPermissionGuide": m21,
+    "locationPermissionGuide": m27,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Требуется разрешение на геолокацию",
     ),
@@ -826,7 +880,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage(
       "Макс. число неудач",
     ),
-    "maxLengthTip": m22,
+    "maxLengthTip": m28,
     "maximize": MessageLookupByLibrary.simpleMessage("Развернуть"),
     "memoryInfo": MessageLookupByLibrary.simpleMessage("Память"),
     "messageTest": MessageLookupByLibrary.simpleMessage("Тест сообщения"),
@@ -839,14 +893,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage(
       "Изменяет стандартное поведение при выходе",
     ),
-    "minutesAgo": m23,
+    "minutesAgo": m29,
     "minutesLeftLabel": MessageLookupByLibrary.simpleMessage(
       "Счёт действует, минут",
     ),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Смешанный порт"),
     "mode": MessageLookupByLibrary.simpleMessage("Режим"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Монохром"),
-    "monthsAgo": m24,
+    "monthsAgo": m30,
     "more": MessageLookupByLibrary.simpleMessage("Ещё"),
     "moreCoins": MessageLookupByLibrary.simpleMessage("Ещё монеты"),
     "multipleValuesTip": MessageLookupByLibrary.simpleMessage(
@@ -876,7 +930,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Скорость сети"),
     "networkType": MessageLookupByLibrary.simpleMessage("Тип сети"),
-    "networksCount": m25,
+    "networksCount": m31,
     "neutralScheme": MessageLookupByLibrary.simpleMessage("Нейтральная"),
     "nextMatch": MessageLookupByLibrary.simpleMessage("Следующее совпадение"),
     "noAccessKeyYet": MessageLookupByLibrary.simpleMessage("Ключа ещё нет?"),
@@ -901,8 +955,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "Профилей пока нет. Сначала добавьте профиль",
     ),
-    "nullTip": m26,
-    "numberTip": m27,
+    "nullTip": m32,
+    "numberTip": m33,
     "offlineShort": MessageLookupByLibrary.simpleMessage("Нет связи"),
     "onDemand": MessageLookupByLibrary.simpleMessage("По условию"),
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
@@ -948,6 +1002,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("Пароль"),
     "paste": MessageLookupByLibrary.simpleMessage("Вставить"),
     "pay": MessageLookupByLibrary.simpleMessage("Оплатить"),
+    "payBindHint": MessageLookupByLibrary.simpleMessage(
+      "Для этого способа привяжите Telegram и вернитесь в приложение.",
+    ),
     "payCard": MessageLookupByLibrary.simpleMessage("Оплатить картой"),
     "payCardSbp": MessageLookupByLibrary.simpleMessage("Карта РФ или СБП"),
     "payCardSbpButton": MessageLookupByLibrary.simpleMessage(
@@ -956,17 +1013,39 @@ class MessageLookup extends MessageLookupByLibrary {
     "payCardSbpDesc": MessageLookupByLibrary.simpleMessage(
       "Оплата в рублях российской картой или по СБП через платёжный сервис FreeKassa. Доступ включится сразу после оплаты.",
     ),
+    "payChanged": MessageLookupByLibrary.simpleMessage(
+      "Цена изменилась. Откройте тариф заново и проверьте сумму.",
+    ),
+    "payCredit": MessageLookupByLibrary.simpleMessage("С баланса"),
     "payExact": MessageLookupByLibrary.simpleMessage(
       "Отправьте ровно эту сумму — по ней мы узнаём ваш платёж.",
     ),
     "payExchangeWarn": MessageLookupByLibrary.simpleMessage(
       "Платите с биржи? Она вычитает комиссию за вывод — на адрес должна ПРИЙТИ ровно эта сумма.",
     ),
+    "payExternalInfo": MessageLookupByLibrary.simpleMessage(
+      "Подтвердите платёж и вернитесь в приложение. Для оплаты с баланса понадобится вход в Mgla.",
+    ),
+    "payIntlCard": MessageLookupByLibrary.simpleMessage("Иностранная карта"),
+    "payManualInfo": m34,
+    "payMethodsTitle": MessageLookupByLibrary.simpleMessage("Способы оплаты"),
     "payOnSite": MessageLookupByLibrary.simpleMessage("Оплатить на сайте"),
+    "payRefresh": MessageLookupByLibrary.simpleMessage("Проверить подписку"),
+    "payRequest": MessageLookupByLibrary.simpleMessage("Оставить заявку"),
+    "payRuCard": MessageLookupByLibrary.simpleMessage("Карта РФ"),
+    "paySbpDirect": MessageLookupByLibrary.simpleMessage("СБП"),
     "paySkins": MessageLookupByLibrary.simpleMessage("Скинами из Steam"),
     "paySkinsButton": MessageLookupByLibrary.simpleMessage("Выбрать скины"),
-    "paySkinsDesc": m28,
+    "paySkinsDesc": m35,
+    "payStarsDirect": MessageLookupByLibrary.simpleMessage("Звёзды Telegram"),
+    "payUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Этот способ сейчас недоступен. Выберите другой.",
+    ),
+    "payUpdated": MessageLookupByLibrary.simpleMessage("Подписка обновлена"),
     "payUsdt": MessageLookupByLibrary.simpleMessage("Оплатить USDT"),
+    "payWaiting": MessageLookupByLibrary.simpleMessage(
+      "Срок пока не изменился. Проверьте ещё раз через пару минут.",
+    ),
     "paymentNotSeen": MessageLookupByLibrary.simpleMessage(
       "Платёж пока не виден в сети. Перевод идёт до нескольких минут — нажмите ещё раз чуть позже.",
     ),
@@ -975,6 +1054,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "pinWindow": MessageLookupByLibrary.simpleMessage(
       "Закрепить поверх всех окон",
     ),
+    "planDevices": MessageLookupByLibrary.simpleMessage("Устройства"),
+    "planGb": MessageLookupByLibrary.simpleMessage("ГБ"),
+    "planMonth": MessageLookupByLibrary.simpleMessage("1 месяц"),
+    "planQuarter": MessageLookupByLibrary.simpleMessage("3 месяца"),
+    "planTraffic": MessageLookupByLibrary.simpleMessage("Трафик"),
+    "planUnlimited": MessageLookupByLibrary.simpleMessage("Безлимит"),
+    "planYear": MessageLookupByLibrary.simpleMessage("12 месяцев"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
       "Привяжите WebDAV",
     ),
@@ -988,7 +1074,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "portConflictTip": MessageLookupByLibrary.simpleMessage(
       "Введите другой порт",
     ),
-    "portTip": m29,
+    "portTip": m36,
     "preferH3Desc": MessageLookupByLibrary.simpleMessage(
       "Предпочитать HTTP/3 для DoH",
     ),
@@ -1021,7 +1107,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profiles": MessageLookupByLibrary.simpleMessage("Профили"),
     "profilesSort": MessageLookupByLibrary.simpleMessage("Сортировка профилей"),
     "project": MessageLookupByLibrary.simpleMessage("Проект"),
-    "promoApplied": m30,
+    "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("Применить"),
     "promoCode": MessageLookupByLibrary.simpleMessage("Промокод"),
     "promoErrOff": MessageLookupByLibrary.simpleMessage(
@@ -1038,7 +1124,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("Внешние ресурсы"),
     "proxies": MessageLookupByLibrary.simpleMessage("Прокси"),
-    "proxiesCount": m31,
+    "proxiesCount": m38,
     "proxiesEmpty": MessageLookupByLibrary.simpleMessage("Список прокси пуст"),
     "proxyChains": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
     "proxyDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
@@ -1288,7 +1374,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("Набор правил"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Цель правила"),
     "rules": MessageLookupByLibrary.simpleMessage("Правила"),
-    "rulesCount": m32,
+    "rulesCount": m39,
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
     "savedIt": MessageLookupByLibrary.simpleMessage("Я сохранил"),
@@ -1301,7 +1387,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("секунд"),
-    "secondsCount": m33,
+    "secondsCount": m40,
     "selectAll": MessageLookupByLibrary.simpleMessage("Выбрать всё"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "Выбрать MATCH-TARGET",
@@ -1320,7 +1406,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Выберите подправило",
     ),
     "selected": MessageLookupByLibrary.simpleMessage("Выбрано"),
-    "selectedCountTitle": m34,
+    "selectedCountTitle": m41,
     "sendLetter": MessageLookupByLibrary.simpleMessage("Отправить письмо"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("Авто — самый быстрый"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("Загружен"),
@@ -1402,8 +1488,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",
     ),
-    "subscriptionUntil": m35,
-    "subscriptionUntilDays": m36,
+    "subscriptionUntil": m42,
+    "subscriptionUntilDays": m43,
     "suspended": MessageLookupByLibrary.simpleMessage("Приостановлено..."),
     "sync": MessageLookupByLibrary.simpleMessage("Синхронизация"),
     "system": MessageLookupByLibrary.simpleMessage("Система"),
@@ -1450,23 +1536,46 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Общий трафик"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Порт TProxy"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
+    "trialAgain": MessageLookupByLibrary.simpleMessage("Попробовать снова"),
+    "trialAgainHint": MessageLookupByLibrary.simpleMessage(
+      "Используйте прежний ключ. Пробные дни начнутся после подключения к VPN.",
+    ),
     "trialButton": MessageLookupByLibrary.simpleMessage("Попробовать"),
+    "trialCheckMail": MessageLookupByLibrary.simpleMessage(
+      "Я подтвердил почту",
+    ),
+    "trialContact": MessageLookupByLibrary.simpleMessage(
+      "Для бесплатного пробного подтвердите почту или привяжите Telegram.",
+    ),
     "trialDesc": MessageLookupByLibrary.simpleMessage(
       "Оплата картой РФ или по СБП. Пробный даётся один раз — на аккаунт, телеграм и карту.",
+    ),
+    "trialEmailOk": MessageLookupByLibrary.simpleMessage(
+      "Почта подтверждена. Для пробного Telegram и карта не нужны.",
     ),
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "Оплата и карта не нужны. Пробный даётся один раз на человека.",
     ),
-    "trialFreeOffer": m37,
+    "trialFreeOffer": m44,
     "trialGranted": MessageLookupByLibrary.simpleMessage(
       "Пробный период включён — можно подключаться",
+    ),
+    "trialMailNext": MessageLookupByLibrary.simpleMessage(
+      "Откройте ссылку в письме и подтвердите вход. Вернитесь сюда, чтобы включить пробный период.",
     ),
     "trialNeedTelegram": MessageLookupByLibrary.simpleMessage(
       "Сначала привяжите телеграм: по нему пробный даётся один раз на человека.",
     ),
-    "trialOffer": m38,
+    "trialNotVerified": MessageLookupByLibrary.simpleMessage(
+      "Подтверждения пока нет. Откройте ссылку в письме и подтвердите вход.",
+    ),
+    "trialOffer": m45,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("Пробный период"),
-    "trialPromo": m39,
+    "trialPromo": m46,
+    "trialViaEmail": MessageLookupByLibrary.simpleMessage("Получить по почте"),
+    "trialWaiting": MessageLookupByLibrary.simpleMessage(
+      "Пробный начнётся при подключении",
+    ),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "Работает только в режиме администратора",
@@ -1484,7 +1593,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "На этом телефоне ещё нет ключа Mgla. Добавьте ключ или войдите на mgla.app/tv в браузере.",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("Новый код"),
-    "tvOrEnterCode": m40,
+    "tvOrEnterCode": m47,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "Наведите камеру телефона на QR-код",
     ),
@@ -1518,7 +1627,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("Отдача"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Получить профиль по URL"),
-    "urlTip": m41,
+    "urlTip": m48,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("Адрес"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("Сумма"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("Сеть"),
@@ -1552,7 +1661,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "whitelistMode": MessageLookupByLibrary.simpleMessage(
       "Режим белого списка",
     ),
-    "yearsAgo": m42,
+    "yearsAgo": m49,
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
   };
 }

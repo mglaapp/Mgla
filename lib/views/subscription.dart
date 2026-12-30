@@ -29,9 +29,14 @@ String? ourAccessKey(ProfilesState state) {
   return null;
 }
 
-/// Есть ли экран выбора: карта (её показываем с акцентом даже одну) или монеты.
+/// Доступные способы определяет сервер.
 bool hasPaymentMethodScreen(AccountStatus status) =>
-    status.cardEnabled || (status.coinsEnabled && status.coins.isNotEmpty);
+    status.cardEnabled ||
+    status.skinsEnabled ||
+    status.plans.any(
+      (p) => p.lava != null || p.stars != null || p.balancePrice != null,
+    ) ||
+    (status.coinsEnabled && status.coins.isNotEmpty);
 
 /// Можно ли заплатить внутри приложения хоть чем-то; нет — остаётся сайт.
 bool canPayInApp(AccountStatus status) =>
@@ -52,7 +57,12 @@ Future<void> openPayment(
   if (hasPaymentMethodScreen(status)) {
     await BaseNavigator.push<bool>(
       context,
-      PaymentMethodView(status: status, plan: plan, accessKey: accessKey),
+      PaymentMethodView(
+        status: status,
+        plan: plan,
+        accessKey: accessKey,
+        onUsdt: (ctx) => openUsdt(ctx, status, plan, accessKey),
+      ),
     );
     return;
   }
@@ -60,13 +70,34 @@ Future<void> openPayment(
     await dialogs.openUrl(accountUrl);
     return;
   }
-  final result = await request.createUsdtInvoice(accessKey, plan.code);
-  if (!context.mounted) return;
-  if (result.isError) return complainPayment(context, result.message);
-  await BaseNavigator.push(
-    context,
-    _UsdtPayView(invoice: result.data!, accessKey: accessKey),
+  await openUsdt(context, status, plan, accessKey);
+}
+
+Future<bool> openUsdt(
+  BuildContext context,
+  AccountStatus status,
+  Plan plan,
+  String accessKey,
+) async {
+  final result = await request.createUsdtInvoice(
+    accessKey,
+    plan.code,
+    expected: status.hasCatalog ? plan.price : null,
   );
+  if (!context.mounted) return false;
+  if (result.isError) {
+    complainPayment(context, result.message);
+    return false;
+  }
+  return await BaseNavigator.push<bool>(
+        context,
+        _UsdtPayView(
+          invoice: result.data!,
+          accessKey: accessKey,
+          before: status,
+        ),
+      ) ??
+      false;
 }
 
 /// Уведомления, закрытые человеком в этом запуске. id меняется со сроком — следующее не спрячется.
@@ -104,6 +135,11 @@ Future<void> openNoticePlan(
       if (plan == null) return complainPayment(context, result.message);
     }
   }
+  if (current.hasCatalog) {
+    final code = plan.code;
+    plan = current.plans.where((p) => p.code == code).firstOrNull;
+    if (plan == null) return complainPayment(context, 'bad_plan');
+  }
   if (!canPayInApp(current)) {
     await dialogs.openUrl(accountUrl);
     return;
@@ -127,7 +163,10 @@ Future<void> openTrial(
     await dialogs.openUrl(link.data!);
     return;
   }
-  final result = await request.createTrialPayment(accessKey);
+  final result = await request.createTrialPayment(
+    accessKey,
+    email: trial.verifiedEmail,
+  );
   if (!context.mounted) return;
   if (result.isError) return complainPayment(context, result.message);
   final start = result.data!;
@@ -170,6 +209,7 @@ bool accessJustAppeared(AccountStatus? before, AccountStatus? now) =>
 
 String trialOfferText(BuildContext context, TrialOffer trial) {
   final l = context.appLocalizations;
+  if (trial.retry) return '${l.trialAgain} · ${l.daysCount(trial.days)}';
   if (trial.free) return l.trialFreeOffer(l.daysCount(trial.days));
   return l.trialOffer(l.daysCount(trial.days), trial.price);
 }
@@ -194,6 +234,239 @@ Future<void> createAccountFlow(BuildContext context, WidgetRef ref) async {
     context,
     RecoveryView(accessKey: account.key, loginUrl: account.loginUrl),
   );
+}
+
+class PlanSelector extends StatefulWidget {
+  final AccountStatus status;
+  final ValueChanged<Plan>? onSelect;
+  final VoidCallback? onPromo;
+
+  const PlanSelector({
+    super.key,
+    required this.status,
+    this.onSelect,
+    this.onPromo,
+  });
+
+  @override
+  State<PlanSelector> createState() => _PlanSelectorState();
+}
+
+class _PlanSelectorState extends State<PlanSelector> {
+  String? _choice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    final plans = widget.status.plans;
+    if (plans.isEmpty) return const SizedBox.shrink();
+    final chosen =
+        plans
+            .where((p) => p.code == (_choice ?? widget.status.currentPlan))
+            .firstOrNull ??
+        plans.first;
+    final variants = plans.where((p) => p.traffic == chosen.traffic);
+    final devices = variants.map((p) => p.devices).toSet().toList();
+    final traffic = plans.map((p) => p.traffic).toSet().toList();
+    final enabled = widget.onSelect != null;
+    final terms = variants.where((p) => p.devices == chosen.devices).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final wide = box.maxWidth >= 600 * scale;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _options(
+              wide: wide,
+              icon: Icons.data_usage_outlined,
+              title: l.planTraffic,
+              labels: [
+                for (final gb in traffic)
+                  gb == null ? l.planUnlimited : '$gb ${l.planGb}',
+              ],
+              selected: traffic.indexOf(chosen.traffic),
+              onChanged: (index) {
+                final gb = traffic[index];
+                final group = plans.where((p) => p.traffic == gb);
+                final next =
+                    group
+                        .where((p) => p.devices == chosen.devices)
+                        .firstOrNull ??
+                    group.first;
+                setState(() => _choice = next.code);
+              },
+            ),
+            const SizedBox(height: 12),
+            _options(
+              wide: wide,
+              icon: Icons.devices_outlined,
+              title: l.planDevices,
+              labels: [for (final count in devices) '$count'],
+              selected: devices.indexOf(chosen.devices),
+              onChanged: (index) {
+                final count = devices[index];
+                setState(
+                  () => _choice = variants
+                      .firstWhere((p) => p.devices == count)
+                      .code,
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+            if (wide && terms.length <= 3)
+              Row(
+                spacing: 12,
+                children: [
+                  for (final plan in terms)
+                    Expanded(child: _term(plan, wide: true)),
+                ],
+              )
+            else
+              Column(
+                spacing: 8,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final plan in terms) _term(plan, wide: false)],
+              ),
+            if (widget.onPromo != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _PromoButton(onPressed: enabled ? widget.onPromo : null),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _options({
+    required bool wide,
+    required IconData icon,
+    required String title,
+    required List<String> labels,
+    required int selected,
+    required ValueChanged<int> onChanged,
+  }) {
+    final colors = context.colorScheme;
+    final heading = Row(
+      children: [
+        Icon(icon, size: 18, color: colors.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(child: Text(title, style: context.textTheme.labelLarge)),
+      ],
+    );
+    final controls = Row(
+      spacing: 6,
+      children: [
+        for (final (index, label) in labels.indexed)
+          Expanded(
+            child: Semantics(
+              selected: index == selected,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  shape: AppShape.md,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 10,
+                  ),
+                  backgroundColor: index == selected
+                      ? colors.primary
+                      : colors.surfaceContainerHigh,
+                  foregroundColor: index == selected
+                      ? colors.onPrimary
+                      : colors.onSurface,
+                ),
+                onPressed: widget.onSelect == null
+                    ? null
+                    : () => onChanged(index),
+                child: Text(label, textAlign: TextAlign.center),
+              ),
+            ),
+          ),
+      ],
+    );
+    return wide
+        ? Row(
+            children: [
+              SizedBox(width: 156, child: heading),
+              Expanded(child: controls),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [heading, controls],
+          );
+  }
+
+  Widget _term(Plan plan, {required bool wide}) {
+    final colors = context.colorScheme;
+    final label = Text(planTerm(context.appLocalizations, plan));
+    final price = Text(
+      plan.priceText,
+      style:
+          (wide
+                  ? context.textTheme.headlineSmall
+                  : context.textTheme.titleMedium)
+              ?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: widget.onSelect == null ? null : colors.onSurface,
+              ),
+    );
+    return FilledButton.tonal(
+      style: FilledButton.styleFrom(
+        shape: wide ? AppShape.lg : AppShape.md,
+        backgroundColor: colors.surfaceContainerHigh,
+        foregroundColor: colors.onSurfaceVariant,
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: wide ? 18 : 14),
+        minimumSize: const Size(0, 56),
+      ),
+      onPressed: widget.onSelect == null ? null : () => widget.onSelect!(plan),
+      child: Row(
+        children: [
+          if (wide)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [label, price],
+              ),
+            )
+          else ...[
+            Expanded(child: label),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: price,
+              ),
+            ),
+          ],
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: colors.primaryContainer,
+            foregroundColor: colors.onPrimaryContainer,
+            child: const Icon(Icons.arrow_forward_rounded, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PromoButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const _PromoButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+      label: Text(context.appLocalizations.havePromoCode),
+      onPressed: onPressed,
+    );
+  }
 }
 
 /// Подписка целиком в приложении: срок, трафик, покупка и продление.
@@ -250,7 +523,8 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       _status = result.isSuccess ? result.data : null;
       _errorCode = result.isError ? result.message : null;
     });
-    if (accessJustAppeared(before, _status)) {
+    if (accessJustAppeared(before, _status) ||
+        (before != null && _status?.extendedSince(before) == true)) {
       unawaited(refreshAccountProfile(ref, key));
     }
   }
@@ -267,7 +541,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   /// уходит в браузер, и её подтверждение приходит уведомлением платёжки.
   Future<void> _choosePayment(AccountStatus status, Plan plan) async {
     final key = _key;
-    if (key == null) return;
+    if (key == null || status.key != key) return;
     setState(() => _busy = true);
     await openPayment(context, status, plan, key);
     if (!mounted) return;
@@ -406,7 +680,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         redeem: widget.redeemPromo ?? request.redeemPromo,
       ),
     );
-    if (status == null || !mounted) return;
+    if (status == null || !mounted || _key != key) return;
     setState(() => _status = status);
     final promo = status.trial?.promo;
     if (promo != null) {
@@ -417,6 +691,83 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     }
   }
 
+  Future<void> _emailTrial() async {
+    final key = _key;
+    if (key == null || _busy) return;
+    await BaseNavigator.push(
+      context,
+      RecoveryView(
+        accessKey: key,
+        forTrial: true,
+        fetchStatus: widget.fetchStatus,
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Widget _trialActions(TrialOffer trial) {
+    final l = context.appLocalizations;
+    final showEmail = trial.needTelegram && trial.emailTrial;
+    final start = _busy ? null : () => _startTrial(trial);
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size(0, 46),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      shape: AppShape.md,
+    );
+    final actions = [
+      if (showEmail)
+        FilledButton.icon(
+          style: style,
+          onPressed: _busy ? null : _emailTrial,
+          icon: const Icon(Icons.mail_outline_rounded, size: 20),
+          label: Text(l.trialViaEmail),
+        )
+      else
+        FilledButton(
+          style: style,
+          onPressed: start,
+          child: Text(
+            trial.needTelegram
+                ? l.bindTelegram
+                : trial.retry
+                ? l.trialAgain
+                : l.trialButton,
+          ),
+        ),
+      if (showEmail)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            shape: AppShape.md,
+          ),
+          onPressed: start,
+          icon: const Icon(Icons.telegram, size: 20),
+          label: Text(l.bindTelegram),
+        ),
+      if (trial.promo == null)
+        _PromoButton(onPressed: _busy ? null : _enterPromo),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth <
+            460 * MediaQuery.textScalerOf(context).scale(14) / 14) {
+          return Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: actions,
+          );
+        }
+        return Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: actions,
+        );
+      },
+    );
+  }
+
   Widget _buildTrial(TrialOffer trial) {
     final l = context.appLocalizations;
     final promo = trial.promo;
@@ -425,31 +776,29 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       title: l.trialPeriod,
       items: [
         DecorationListItem(
+          minVerticalPadding: 16,
           title: Text(
             promo == null ? offer : '$offer · ${l.trialPromo(promo)}',
+            style: context.textTheme.titleMedium?.toBold,
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                trial.needTelegram
+                trial.retry
+                    ? l.trialAgainHint
+                    : trial.verifiedEmail
+                    ? l.trialEmailOk
+                    : trial.needTelegram && trial.emailTrial
+                    ? l.trialContact
+                    : trial.needTelegram
                     ? l.trialNeedTelegram
                     : trial.free
                     ? l.trialFreeDesc
                     : l.trialDesc,
               ),
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _busy ? null : () => _startTrial(trial),
-                child: Text(
-                  trial.needTelegram ? l.bindTelegram : l.trialButton,
-                ),
-              ),
-              if (promo == null)
-                TextButton(
-                  onPressed: _busy ? null : _enterPromo,
-                  child: Text(l.havePromoCode),
-                ),
+              _trialActions(trial),
             ],
           ),
         ),
@@ -508,11 +857,19 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           const SizedBox(height: 12),
         ],
         generateSectionV3(
-          title: status.active ? l.accessPaidUntil : l.accessNotPaid,
+          title: status.trialWaiting
+              ? l.trialPeriod
+              : status.active
+              ? l.accessPaidUntil
+              : l.accessNotPaid,
           items: [
             DecorationListItem(
               title: Text(
-                expire != null ? expire.show : l.accessNotPaid,
+                status.trialWaiting
+                    ? l.trialWaiting
+                    : expire != null
+                    ? expire.show
+                    : l.accessNotPaid,
                 style: context.textTheme.titleMedium?.toBold,
               ),
               subtitle: quota != null
@@ -524,11 +881,11 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         if (trial != null) ...[const SizedBox(height: 12), _buildTrial(trial)],
         const SizedBox(height: 12),
         generateSectionV3(
-          title: l.recoverAccess,
           items: [
             DecorationListItem(
+              minVerticalPadding: 12,
               title: Text(l.recoverAccess),
-              subtitle: TooltipLabel(l.recoverAccessTip),
+              subtitle: Text(l.recoverAccessTip),
               // Ссылки входа тут нет и быть не может: сервер отдаёт её только при создании.
               // Позже остаются почта и телеграм — и это честнее, чем показать пустое место.
               onPressed: () => BaseNavigator.push(
@@ -546,24 +903,41 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           child: generateSectionV3(
             title: status.active ? l.renewSubscription : l.getSubscription,
             items: [
-              for (final plan in status.plans)
-                DecorationListItem(
-                  title: Text(plan.title),
-                  subtitle: TooltipLabel(plan.priceText),
-                  trailing: canPayInApp(status)
-                      ? FilledButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _choosePayment(status, plan),
-                          child: Text(
-                            hasPaymentMethodScreen(status) ? l.pay : l.payUsdt,
+              if (status.hasCatalog)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: PlanSelector(
+                    status: status,
+                    onPromo: trial == null ? _enterPromo : null,
+                    onSelect: _busy
+                        ? null
+                        : (plan) => _choosePayment(status, plan),
+                  ),
+                )
+              else
+                for (final plan in status.plans)
+                  DecorationListItem(
+                    title: Text(plan.title),
+                    subtitle: TooltipLabel(plan.priceText),
+                    trailing: canPayInApp(status)
+                        ? FilledButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _choosePayment(status, plan),
+                            child: Text(
+                              hasPaymentMethodScreen(status)
+                                  ? l.pay
+                                  : l.payUsdt,
+                            ),
+                          )
+                        : TextButton(
+                            onPressed: () => dialogs.openUrl(accountUrl),
+                            child: Text(l.payOnSite),
                           ),
-                        )
-                      : TextButton(
-                          onPressed: () => dialogs.openUrl(accountUrl),
-                          child: Text(l.payOnSite),
-                        ),
-                ),
+                  ),
             ],
           ),
         ),
@@ -586,26 +960,34 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           icon: const Icon(Icons.refresh),
         ),
       ],
-      body: Padding(
-        padding: kMaterialListPadding.copyWith(top: 16, bottom: 16),
-        child: ListView(
-          children: [
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: LinearProgressIndicator(minHeight: 2),
-              ),
-            if (status == null) _buildNoAccount() else _buildStatus(status),
-            if (_errorCode != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                context.appLocalizations.errNetwork,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colorScheme.error,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 912),
+          child: ListView(
+            padding: kMaterialListPadding.copyWith(
+              top: 8,
+              bottom: 24,
+              left: 12,
+              right: 12,
+            ),
+            children: [
+              if (_busy)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: LinearProgressIndicator(minHeight: 2),
                 ),
-              ),
+              if (status == null) _buildNoAccount() else _buildStatus(status),
+              if (_errorCode != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  context.appLocalizations.errNetwork,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colorScheme.error,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -620,7 +1002,12 @@ class _UsdtPayView extends ConsumerStatefulWidget {
   final UsdtInvoice invoice;
   final String accessKey;
 
-  const _UsdtPayView({required this.invoice, required this.accessKey});
+  final AccountStatus before;
+  const _UsdtPayView({
+    required this.invoice,
+    required this.accessKey,
+    required this.before,
+  });
 
   @override
   ConsumerState<_UsdtPayView> createState() => _UsdtPayViewState();
@@ -635,9 +1022,9 @@ class _UsdtPayViewState extends ConsumerState<_UsdtPayView> {
     if (!mounted) return;
     setState(() => _busy = false);
     final l = context.appLocalizations;
-    if (result.isSuccess && result.data!.active) {
+    if (result.isSuccess && result.data!.extendedSince(widget.before)) {
       dialogs.showNotifier(l.paymentReceived, level: MessageLevel.info);
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
       return;
     }
     // «Не видно» — это не отказ: перевод в сети идёт минутами, и пугать человека словом
@@ -736,7 +1123,18 @@ class RecoveryView extends ConsumerStatefulWidget {
   final String accessKey;
   final String? loginUrl;
 
-  const RecoveryView({super.key, required this.accessKey, this.loginUrl});
+  final bool forTrial;
+  final Future<Result<AccountStatus>> Function(String)? fetchStatus;
+  final Future<Result<int>> Function(String, String)? sendEmail;
+
+  const RecoveryView({
+    super.key,
+    required this.accessKey,
+    this.loginUrl,
+    this.forTrial = false,
+    this.fetchStatus,
+    this.sendEmail,
+  });
 
   @override
   ConsumerState<RecoveryView> createState() => _RecoveryViewState();
@@ -749,12 +1147,75 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
   final _email = TextEditingController();
   bool _busy = false;
   bool _mailSent = false;
+  late final AppLifecycleListener _listener;
+  AccountStatus? _verified;
+  String? _mailHint;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onResume: () {
+        if (_mailSent && !_busy) unawaited(_checkMail());
+      },
+    );
+  }
+
+  Future<void> _checkMail() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await (widget.fetchStatus ?? request.accountStatus)(
+        widget.accessKey,
+      );
+      if (!mounted) return;
+      final status = result.data;
+      final l = context.appLocalizations;
+      if (result.isError || status == null || status.key != widget.accessKey) {
+        setState(() => _mailHint = l.errNetwork);
+      } else if (status.active) {
+        await refreshAccountProfile(ref, widget.accessKey);
+        if (mounted) Navigator.of(context).pop();
+      } else if (status.trial?.verifiedEmail == true) {
+        setState(() {
+          _verified = status;
+          _mailHint = l.trialEmailOk;
+        });
+      } else {
+        setState(
+          () => _mailHint = status.trial == null
+              ? l.errTrialUsed
+              : l.trialNotVerified,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _claimVerified() async {
+    final trial = _verified?.trial;
+    if (_busy || trial == null) return;
+    setState(() => _busy = true);
+    try {
+      await openTrial(context, ref, trial, widget.accessKey);
+      if (!mounted) return;
+      final result = await (widget.fetchStatus ?? request.accountStatus)(
+        widget.accessKey,
+      );
+      if (mounted && result.data?.active == true) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   bool _linkShown = false;
   int _countdown = _readSeconds;
   Timer? _timer;
 
   @override
   void dispose() {
+    _listener.dispose();
     _timer?.cancel();
     _email.dispose();
     super.dispose();
@@ -780,11 +1241,15 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
     final address = _email.text.trim();
     if (address.isEmpty) return;
     setState(() => _busy = true);
-    final result = await request.bindEmail(widget.accessKey, address);
+    final result = await (widget.sendEmail ?? request.bindEmail)(
+      widget.accessKey,
+      address,
+    );
     if (!mounted) return;
     setState(() {
       _busy = false;
       _mailSent = result.isSuccess;
+      _mailHint = null;
     });
     if (result.isError) {
       _complain(result.message);
@@ -825,13 +1290,13 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
     final l = context.appLocalizations;
     final loginUrl = widget.loginUrl;
     return BaseScaffold(
-      title: l.recoverAccess,
+      title: widget.forTrial ? l.trialViaEmail : l.recoverAccess,
       body: Padding(
         padding: kMaterialListPadding.copyWith(top: 16, bottom: 16),
         child: ListView(
           children: [
             Text(
-              l.recoverAccessTip,
+              widget.forTrial ? l.trialContact : l.recoverAccessTip,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colorScheme.onSurfaceVariant,
               ),
@@ -843,7 +1308,7 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
                 DecorationListItem(
                   title: TextField(
                     controller: _email,
-                    enabled: !_busy,
+                    enabled: !_busy && _verified == null,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     decoration: InputDecoration(
@@ -855,25 +1320,43 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
                   subtitle: _mailSent ? TooltipLabel(l.letterSent) : null,
                   trailing: IconButton(
                     tooltip: l.sendLetter,
-                    onPressed: _busy ? null : _sendMail,
+                    onPressed: _busy || _verified != null ? null : _sendMail,
                     icon: const Icon(Icons.send),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            generateSectionV3(
-              title: l.bindTelegram,
-              items: [
-                DecorationListItem(
-                  title: Text(l.bindTelegram),
-                  trailing: FilledButton(
-                    onPressed: _busy ? null : _bindTelegram,
-                    child: Text(l.confirm),
-                  ),
+            if (_mailSent) ...[
+              const SizedBox(height: 12),
+              Text(_mailHint ?? l.trialMailNext),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _busy
+                    ? null
+                    : _verified != null
+                    ? _claimVerified
+                    : _checkMail,
+                child: Text(
+                  _verified != null
+                      ? trialOfferText(context, _verified!.trial!)
+                      : l.trialCheckMail,
                 ),
-              ],
-            ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (!widget.forTrial && _verified == null)
+              generateSectionV3(
+                title: l.bindTelegram,
+                items: [
+                  DecorationListItem(
+                    title: Text(l.bindTelegram),
+                    trailing: FilledButton(
+                      onPressed: _busy ? null : _bindTelegram,
+                      child: Text(l.confirm),
+                    ),
+                  ),
+                ],
+              ),
             if (loginUrl != null && loginUrl.isNotEmpty) ...[
               const SizedBox(height: 12),
               generateSectionV3(

@@ -53,63 +53,77 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m14(name) => "${name} を更新しました";
 
-  static String m15(count) => "${count} 時間前";
+  static String m15(date) => "${date} まで有効";
 
-  static String m16(count) => "${count} 時間";
+  static String m16(count) => "最大 ${count} 台";
 
-  static String m17(target) => "${target} は無効なポリシーです";
+  static String m17(value) => "残り ${value} GB";
 
-  static String m18(proxyName) => "${proxyName} は無効なプロキシです";
+  static String m18(value) => "合計 ${value} GB";
 
-  static String m19(providerName) => "${providerName} は無効なプロキシプロバイダーです";
+  static String m19(time) => "お試し残り ${time}";
 
-  static String m20(subRule) => "${subRule} は無効な SUB_RULE です";
+  static String m20(value) => "${value} GB 使用済み";
 
-  static String m21(appName) =>
+  static String m21(count) => "${count} 時間前";
+
+  static String m22(count) => "${count} 時間";
+
+  static String m23(target) => "${target} は無効なポリシーです";
+
+  static String m24(proxyName) => "${proxyName} は無効なプロキシです";
+
+  static String m25(providerName) => "${providerName} は無効なプロキシプロバイダーです";
+
+  static String m26(subRule) => "${subRule} は無効な SUB_RULE です";
+
+  static String m27(appName) =>
       "1. システム設定 > プライバシーとセキュリティ を開く\n2. 位置情報サービス を選択\n3. リストで ${appName} を見つけてチェックを入れる\n\n設定が完了したらアプリに戻ると、通常どおり使用できます。ご協力ありがとうございます。";
 
-  static String m22(label, max) => "${label}は最大${max}文字です";
+  static String m28(label, max) => "${label}は最大${max}文字です";
 
-  static String m23(count) => "${count} 分前";
+  static String m29(count) => "${count} 分前";
 
-  static String m24(count) => "${count} か月前";
+  static String m30(count) => "${count} か月前";
 
-  static String m25(count) => "${count} ネットワーク";
+  static String m31(count) => "${count} ネットワーク";
 
-  static String m26(label) => "${label}はまだありません";
+  static String m32(label) => "${label}はまだありません";
 
-  static String m27(label) => "${label}は数値である必要があります";
+  static String m33(label) => "${label}は数値である必要があります";
 
-  static String m28(price) =>
+  static String m34(price) => "${price} の申請を送信してください。Telegram で交換の詳細をお知らせします。";
+
+  static String m35(price) =>
       "当社のOmniSkin経由：Steamでログインし、${price}以上のアイテムを選ぶとボットがトレードを送信します。価格を超えた分は残高に入ります。";
 
-  static String m29(label) => "${label} は 1024〜49151 の範囲で指定してください";
+  static String m36(label) => "${label} は 1024〜49151 の範囲で指定してください";
 
-  static String m30(code) => "プロモコード ${code} を適用しました";
+  static String m37(code) => "プロモコード ${code} を適用しました";
 
-  static String m31(count) => "プロキシ ${count} 件";
+  static String m38(count) => "プロキシ ${count} 件";
 
-  static String m32(count) => "ルール ${count} 件";
+  static String m39(count) => "ルール ${count} 件";
 
-  static String m33(count) => "${count} 秒";
+  static String m40(count) => "${count} 秒";
 
-  static String m34(count) => "${count} 件選択中";
+  static String m41(count) => "${count} 件選択中";
 
-  static String m35(date) => "${date}まで";
+  static String m42(date) => "${date}まで";
 
-  static String m36(days, date) => "残り${days}日 · ${date}まで";
+  static String m43(days, date) => "残り${days}日 · ${date}まで";
 
-  static String m37(days) => "${days} 無料";
+  static String m44(days) => "${days} 無料";
 
-  static String m38(days, price) => "${days}・${price} ₽";
+  static String m45(days, price) => "${days}・${price} ₽";
 
-  static String m39(code) => "プロモコード ${code}";
+  static String m46(code) => "プロモコード ${code}";
 
-  static String m40(site) => "またはスマートフォンで ${site} を開いてコードを入力してください";
+  static String m47(site) => "またはスマートフォンで ${site} を開いてコードを入力してください";
 
-  static String m41(label) => "${label}はURLである必要があります";
+  static String m48(label) => "${label}はURLである必要があります";
 
-  static String m42(count) => "${count} 年前";
+  static String m49(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -520,6 +534,40 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "hideFromList": MessageLookupByLibrary.simpleMessage("リストから隠す"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("パスワードを隠す"),
+    "homeAccess": m15,
+    "homeBlocked": MessageLookupByLibrary.simpleMessage("アカウントは停止中です"),
+    "homeCabinet": MessageLookupByLibrary.simpleMessage("マイページ"),
+    "homeConnect": MessageLookupByLibrary.simpleMessage("VPN に接続"),
+    "homeDisconnect": MessageLookupByLibrary.simpleMessage("VPN を切断"),
+    "homeExisting": MessageLookupByLibrary.simpleMessage("すでに契約しています"),
+    "homeExpired": MessageLookupByLibrary.simpleMessage("契約期間が終了しました"),
+    "homeLessDay": MessageLookupByLibrary.simpleMessage("1日未満"),
+    "homeLimit": m16,
+    "homeLinked": MessageLookupByLibrary.simpleMessage("連携済み"),
+    "homeMethods": MessageLookupByLibrary.simpleMessage("ログイン方法"),
+    "homeOnSite": MessageLookupByLibrary.simpleMessage(
+      "mgla.app のマイページでログイン方法を変更できます。",
+    ),
+    "homePick": MessageLookupByLibrary.simpleMessage(
+      "下のプランを選んで VPN に再接続してください。",
+    ),
+    "homeRemaining": m17,
+    "homeRetryProfile": MessageLookupByLibrary.simpleMessage(
+      "プロファイルを取得できません。再試行するか、下のログインリンクを保存してください。",
+    ),
+    "homeTotal": m18,
+    "homeTrial": MessageLookupByLibrary.simpleMessage("無料で試す"),
+    "homeTrialEnd": MessageLookupByLibrary.simpleMessage("お試し期間が終了しました"),
+    "homeTrialIntro": MessageLookupByLibrary.simpleMessage(
+      "アカウントを作成し、メールまたは Telegram で確認してください。カードは不要です。",
+    ),
+    "homeTrialReady": MessageLookupByLibrary.simpleMessage(
+      "ホーム画面で VPN に接続してください。初回接続からお試し期間が始まります。",
+    ),
+    "homeTrialTime": m19,
+    "homeUnlinked": MessageLookupByLibrary.simpleMessage("未連携"),
+    "homeUsed": m20,
+    "homeVerify": MessageLookupByLibrary.simpleMessage("連携を確認"),
     "host": MessageLookupByLibrary.simpleMessage("ホスト"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("Hostsを追加します"),
     "hotkeyConflict": MessageLookupByLibrary.simpleMessage("ホットキーが競合しています"),
@@ -528,8 +576,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "キーボードでアプリを操作します",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("時間"),
-    "hoursAgo": m15,
-    "hoursCount": m16,
+    "hoursAgo": m21,
+    "hoursCount": m22,
     "iPaid": MessageLookupByLibrary.simpleMessage("支払いました"),
     "icon": MessageLookupByLibrary.simpleMessage("アイコン"),
     "iconRecords": MessageLookupByLibrary.simpleMessage("アイコン履歴"),
@@ -593,10 +641,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("間隔"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("イントラネットIP"),
     "invalidBackupFile": MessageLookupByLibrary.simpleMessage("無効なバックアップファイル"),
-    "invalidPolicy": m17,
-    "invalidProxy": m18,
-    "invalidProxyProvider": m19,
-    "invalidSubRule": m20,
+    "invalidPolicy": m23,
+    "invalidProxy": m24,
+    "invalidProxyProvider": m25,
+    "invalidSubRule": m26,
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/CIDR"),
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "有効にすると、IPv6トラフィックを受信できます",
@@ -641,7 +689,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "システムの要件により、Wi-Fi 名の取得には位置情報の権限が必要です。Android では「常に許可」を選択してください。そうしないと、アプリがバックグラウンドにあるときに Wi-Fi 名を取得できません。",
     ),
-    "locationPermissionGuide": m21,
+    "locationPermissionGuide": m27,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "位置情報の権限が必要です",
     ),
@@ -666,7 +714,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "matchTargetTitle": MessageLookupByLibrary.simpleMessage("マッチ先"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("最大失敗回数"),
-    "maxLengthTip": m22,
+    "maxLengthTip": m28,
     "maximize": MessageLookupByLibrary.simpleMessage("最大化"),
     "memoryInfo": MessageLookupByLibrary.simpleMessage("メモリ情報"),
     "messageTest": MessageLookupByLibrary.simpleMessage("メッセージテスト"),
@@ -677,12 +725,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage(
       "システム標準の終了動作を変更します",
     ),
-    "minutesAgo": m23,
+    "minutesAgo": m29,
     "minutesLeftLabel": MessageLookupByLibrary.simpleMessage("請求の有効時間（分）"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixedポート"),
     "mode": MessageLookupByLibrary.simpleMessage("モード"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("モノクローム"),
-    "monthsAgo": m24,
+    "monthsAgo": m30,
     "more": MessageLookupByLibrary.simpleMessage("その他"),
     "moreCoins": MessageLookupByLibrary.simpleMessage("その他の通貨"),
     "multipleValuesTip": MessageLookupByLibrary.simpleMessage(
@@ -706,7 +754,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("ネットワーク速度"),
     "networkType": MessageLookupByLibrary.simpleMessage("ネットワーク種別"),
-    "networksCount": m25,
+    "networksCount": m31,
     "neutralScheme": MessageLookupByLibrary.simpleMessage("ニュートラル"),
     "nextMatch": MessageLookupByLibrary.simpleMessage("次の一致"),
     "noAccessKeyYet": MessageLookupByLibrary.simpleMessage(
@@ -729,8 +777,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイルがありません。先にプロファイルを追加してください",
     ),
-    "nullTip": m26,
-    "numberTip": m27,
+    "nullTip": m32,
+    "numberTip": m33,
     "offlineShort": MessageLookupByLibrary.simpleMessage("オフライン"),
     "onDemand": MessageLookupByLibrary.simpleMessage("オンデマンド"),
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
@@ -764,29 +812,61 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("パスワード"),
     "paste": MessageLookupByLibrary.simpleMessage("貼り付け"),
     "pay": MessageLookupByLibrary.simpleMessage("支払う"),
+    "payBindHint": MessageLookupByLibrary.simpleMessage(
+      "Telegram を連携してからアプリに戻ってください。",
+    ),
     "payCard": MessageLookupByLibrary.simpleMessage("カードで支払う"),
     "payCardSbp": MessageLookupByLibrary.simpleMessage("ロシアのカードまたはSBP"),
     "payCardSbpButton": MessageLookupByLibrary.simpleMessage("カードまたはSBPで支払う"),
     "payCardSbpDesc": MessageLookupByLibrary.simpleMessage(
       "FreeKassa決済サービスを通じて、ロシアのカードまたはSBPでルーブル払い。支払い後すぐにアクセスが有効になります。",
     ),
+    "payChanged": MessageLookupByLibrary.simpleMessage(
+      "料金が変更されました。プランを開き直して金額を確認してください。",
+    ),
+    "payCredit": MessageLookupByLibrary.simpleMessage("アカウント残高"),
     "payExact": MessageLookupByLibrary.simpleMessage(
       "この金額をそのまま送金してください。金額で支払いを識別します。",
     ),
     "payExchangeWarn": MessageLookupByLibrary.simpleMessage(
       "取引所から支払う場合、出金手数料が差し引かれます。アドレスにこの金額がそのまま届くようにしてください。",
     ),
+    "payExternalInfo": MessageLookupByLibrary.simpleMessage(
+      "決済を承認したらアプリに戻ってください。残高の利用にはログインが必要です。",
+    ),
+    "payIntlCard": MessageLookupByLibrary.simpleMessage("海外のカード"),
+    "payManualInfo": m34,
+    "payMethodsTitle": MessageLookupByLibrary.simpleMessage("お支払い方法"),
     "payOnSite": MessageLookupByLibrary.simpleMessage("サイトで支払う"),
+    "payRefresh": MessageLookupByLibrary.simpleMessage("契約を確認"),
+    "payRequest": MessageLookupByLibrary.simpleMessage("申請を送信"),
+    "payRuCard": MessageLookupByLibrary.simpleMessage("ロシアのカード"),
+    "paySbpDirect": MessageLookupByLibrary.simpleMessage("SBP"),
     "paySkins": MessageLookupByLibrary.simpleMessage("Steamスキン"),
     "paySkinsButton": MessageLookupByLibrary.simpleMessage("スキンを選ぶ"),
-    "paySkinsDesc": m28,
+    "paySkinsDesc": m35,
+    "payStarsDirect": MessageLookupByLibrary.simpleMessage("Telegram スター"),
+    "payUnavailable": MessageLookupByLibrary.simpleMessage(
+      "この方法は利用できません。別の方法を選択してください。",
+    ),
+    "payUpdated": MessageLookupByLibrary.simpleMessage("契約が更新されました"),
     "payUsdt": MessageLookupByLibrary.simpleMessage("USDT で支払う"),
+    "payWaiting": MessageLookupByLibrary.simpleMessage(
+      "まだ更新されていません。数分後にもう一度ご確認ください。",
+    ),
     "paymentNotSeen": MessageLookupByLibrary.simpleMessage(
       "送金はまだネットワーク上で確認できません。数分かかることがあります。少し待ってからもう一度お試しください。",
     ),
     "paymentReceived": MessageLookupByLibrary.simpleMessage("支払いを確認しました"),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("アルバムから選択"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("最前面に固定"),
+    "planDevices": MessageLookupByLibrary.simpleMessage("デバイス数"),
+    "planGb": MessageLookupByLibrary.simpleMessage("GB"),
+    "planMonth": MessageLookupByLibrary.simpleMessage("1か月"),
+    "planQuarter": MessageLookupByLibrary.simpleMessage("3か月"),
+    "planTraffic": MessageLookupByLibrary.simpleMessage("通信量"),
+    "planUnlimited": MessageLookupByLibrary.simpleMessage("無制限"),
+    "planYear": MessageLookupByLibrary.simpleMessage("12か月"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("WebDAVを連携してください"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage(
       "スクリプト名を入力してください",
@@ -796,7 +876,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "port": MessageLookupByLibrary.simpleMessage("ポート"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("別のポートを入力してください"),
-    "portTip": m29,
+    "portTip": m36,
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("DoHでHTTP/3を優先します"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("前提条件"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("キーを押してください"),
@@ -823,7 +903,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profiles": MessageLookupByLibrary.simpleMessage("プロファイル"),
     "profilesSort": MessageLookupByLibrary.simpleMessage("プロファイルの並べ替え"),
     "project": MessageLookupByLibrary.simpleMessage("プロジェクト"),
-    "promoApplied": m30,
+    "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("適用"),
     "promoCode": MessageLookupByLibrary.simpleMessage("プロモコード"),
     "promoErrOff": MessageLookupByLibrary.simpleMessage("このプロモコードは無効になりました"),
@@ -838,7 +918,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("外部リソース"),
     "proxies": MessageLookupByLibrary.simpleMessage("プロキシ"),
-    "proxiesCount": m31,
+    "proxiesCount": m38,
     "proxiesEmpty": MessageLookupByLibrary.simpleMessage("プロキシが空です"),
     "proxyChains": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "proxyDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
@@ -1042,7 +1122,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("ルールセット"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("ルールターゲット"),
     "rules": MessageLookupByLibrary.simpleMessage("ルール"),
-    "rulesCount": m32,
+    "rulesCount": m39,
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
     "savedIt": MessageLookupByLibrary.simpleMessage("保存しました"),
@@ -1053,7 +1133,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m33,
+    "secondsCount": m40,
     "selectAll": MessageLookupByLibrary.simpleMessage("すべて選択"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "MATCH-TARGET を選択",
@@ -1068,7 +1148,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "selectSubRule": MessageLookupByLibrary.simpleMessage("サブルールを選択してください"),
     "selected": MessageLookupByLibrary.simpleMessage("選択済み"),
-    "selectedCountTitle": m34,
+    "selectedCountTitle": m41,
     "sendLetter": MessageLookupByLibrary.simpleMessage("メールを送信"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("自動（最速）"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("混雑中"),
@@ -1136,8 +1216,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscription": MessageLookupByLibrary.simpleMessage("サブスクリプション"),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("詳細"),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("サブスクリプション情報"),
-    "subscriptionUntil": m35,
-    "subscriptionUntilDays": m36,
+    "subscriptionUntil": m42,
+    "subscriptionUntilDays": m43,
     "suspended": MessageLookupByLibrary.simpleMessage("一時停止中..."),
     "sync": MessageLookupByLibrary.simpleMessage("同期"),
     "system": MessageLookupByLibrary.simpleMessage("システム"),
@@ -1172,21 +1252,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalTraffic": MessageLookupByLibrary.simpleMessage("合計トラフィック"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxyポート"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
+    "trialAgain": MessageLookupByLibrary.simpleMessage("もう一度試す"),
+    "trialAgainHint": MessageLookupByLibrary.simpleMessage(
+      "同じキーを使えます。VPN に接続すると無料体験が始まります。",
+    ),
     "trialButton": MessageLookupByLibrary.simpleMessage("試す"),
+    "trialCheckMail": MessageLookupByLibrary.simpleMessage("メール認証を完了しました"),
+    "trialContact": MessageLookupByLibrary.simpleMessage(
+      "無料体験にはメール認証または Telegram 連携が必要です。",
+    ),
     "trialDesc": MessageLookupByLibrary.simpleMessage(
       "ロシアのカードまたは SBP でお支払い。お試しはアカウント・Telegram・カードごとに1回です。",
+    ),
+    "trialEmailOk": MessageLookupByLibrary.simpleMessage(
+      "メール認証済み。Telegram やカードは不要です。",
     ),
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "支払いもカードも不要です。お試しは1人1回です。",
     ),
-    "trialFreeOffer": m37,
+    "trialFreeOffer": m44,
     "trialGranted": MessageLookupByLibrary.simpleMessage("お試しが有効になりました。接続できます"),
+    "trialMailNext": MessageLookupByLibrary.simpleMessage(
+      "メールのリンクを開いてログインを承認し、この画面に戻って無料体験を始めてください。",
+    ),
     "trialNeedTelegram": MessageLookupByLibrary.simpleMessage(
       "先に Telegram を連携してください。お試しを1人1回にするために使います。",
     ),
-    "trialOffer": m38,
+    "trialNotVerified": MessageLookupByLibrary.simpleMessage("メール認証が完了していません。"),
+    "trialOffer": m45,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("お試し期間"),
-    "trialPromo": m39,
+    "trialPromo": m46,
+    "trialViaEmail": MessageLookupByLibrary.simpleMessage("メールで始める"),
+    "trialWaiting": MessageLookupByLibrary.simpleMessage("接続すると無料体験が始まります"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunDesc": MessageLookupByLibrary.simpleMessage("管理者モードでのみ有効"),
     "turnOff": MessageLookupByLibrary.simpleMessage("オフにする"),
@@ -1202,7 +1299,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "このスマートフォンにはまだ Mgla のアクセスキーがありません。キーを追加するか、ブラウザで mgla.app/tv にログインしてください。",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("新しいコード"),
-    "tvOrEnterCode": m40,
+    "tvOrEnterCode": m47,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "スマートフォンのカメラでQRコードを読み取ってください",
     ),
@@ -1232,7 +1329,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("アップロード"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URLからプロファイルを取得します"),
-    "urlTip": m41,
+    "urlTip": m48,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("アドレス"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("金額"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("ネットワーク"),
@@ -1256,7 +1353,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV設定"),
     "website": MessageLookupByLibrary.simpleMessage("ウェブサイト"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("ホワイトリストモード"),
-    "yearsAgo": m42,
+    "yearsAgo": m49,
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
   };
 }
