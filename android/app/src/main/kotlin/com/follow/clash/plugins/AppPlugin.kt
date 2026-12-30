@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutManager
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -139,8 +140,17 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 if (label == null) {
                     result.error("INVALID_ARGUMENT", "Shortcut label must be a string", null)
                 } else {
-                    initShortcuts(label)
-                    result.success(true)
+                    scope.launch(Dispatchers.Main.immediate) {
+                        result.success(updateLauncherShortcut {
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1 ||
+                                GlobalState.application.getSystemService(ShortcutManager::class.java) == null
+                            ) {
+                                false
+                            } else {
+                                initShortcuts(label)
+                            }
+                        })
+                    }
                 }
             }
 
@@ -222,7 +232,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         }
     }
 
-    private fun initShortcuts(label: String) {
+    private fun initShortcuts(label: String): Boolean {
         val shortcut = with(ShortcutInfoCompat.Builder(GlobalState.application, "toggle")) {
             setShortLabel(label)
             setIcon(
@@ -234,7 +244,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             setIntent(QuickAction.TOGGLE.quickIntent)
             build()
         }
-        ShortcutManagerCompat.setDynamicShortcuts(
+        return ShortcutManagerCompat.setDynamicShortcuts(
             GlobalState.application,
             listOf(shortcut),
         )
