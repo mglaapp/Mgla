@@ -1,138 +1,101 @@
-<div>
+<div align="center">
 
-[**简体中文**](README_zh_CN.md)
+<img src="assets/images/icon.png" width="88" alt="Mgla VPN logo">
+
+# Mgla VPN
+
+The official Mgla VPN app for Android, Android TV, Windows, macOS and Linux.
+
+[Download](https://mgla.app/en/download) · [Website](https://mgla.app/en/) · [Terms](https://mgla.app/en/terms) · [Privacy](https://mgla.app/en/privacy) · [По-русски](#по-русски)
+
+<img src="snapshots/mgla-dashboard.png" width="49%" alt="Mgla for Windows: the main screen with the server, traffic and connection button"> <img src="snapshots/mgla-servers.png" width="49%" alt="Mgla for Windows: the list of servers with automatic choice on top">
 
 </div>
 
-## FlClash
-
-[![Downloads](https://img.shields.io/github/downloads/chen08209/FlClash/total?style=flat-square&logo=github)](https://github.com/chen08209/FlClash/releases/)[![Last Version](https://img.shields.io/github/release/chen08209/FlClash/all.svg?style=flat-square)](https://github.com/chen08209/FlClash/releases/)[![License](https://img.shields.io/github/license/chen08209/FlClash?style=flat-square)](LICENSE)
-
-[![Channel](https://img.shields.io/badge/Telegram-Channel-blue?style=flat-square&logo=telegram)](https://t.me/FlClash)
-
-A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free.
-
-on Desktop:
-<p style="text-align: center;">
-    <img alt="desktop" src="snapshots/desktop.gif">
-</p>
-
-on Mobile:
-<p style="text-align: center;">
-    <img alt="mobile" src="snapshots/mobile.gif">
-</p>
-
-## Features
-
-✈️ Multi-platform: Android, Windows, macOS and Linux
-
-💻 Adaptive multiple screen sizes, Multiple color themes available
-
-💡 Based on Material You Design, [Surfboard](https://github.com/getsurfboard/surfboard)-like UI
-
-☁️ Supports data sync via WebDAV
-
-✨ Support subscription link, Dark mode
-
-## Use
-
-### Linux
-
-⚠️ Make sure to install the following dependencies before using them
-
-   ```bash
-    sudo apt-get install libayatana-appindicator3-dev
-   ```
-
-### Android
-
-Support the following actions
-
-   ```bash
-    com.follow.clash.action.START
-    
-    com.follow.clash.action.STOP
-    
-    com.follow.clash.action.TOGGLE
-   ```
+This repository holds the source code of the app and all of its public builds. Mgla VPN itself is a paid service with a free trial.
 
 ## Download
 
-<a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" width="200px"/></a> <a href="https://github.com/chen08209/FlClash/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
+| System | What to take from the [latest release](https://github.com/mglaapp/Mgla/releases/latest) |
+|---|---|
+| Windows 10 and later | `windows-amd64-setup.exe`, or the portable `.zip`. For ARM computers, `windows-arm64` |
+| macOS 12 and later | `macos-arm64.dmg` for M1 and newer, `macos-amd64.dmg` for Intel |
+| Linux | `.AppImage` for any distribution, `.deb` or `.rpm`, for x64 (`amd64`) and `arm64` |
+| Android 7.0 and later | `android-arm64-v8a.apk`. For older 32-bit phones, `armeabi-v7a` |
+| Android TV, Google TV | `android-armeabi-v7a.apk`, or type `mgla.app/tv.apk` in the Downloader app on the TV |
 
-### Homebrew
+[mgla.app/download](https://mgla.app/en/download) shows the right file for your device and how to install it.
 
-```bash
-brew tap chen08209/tap
-brew install --cask flclash
+We publish the app only here and on mgla.app. If you got a file somewhere else, check it before you install it.
+
+## Check a file
+
+Every release has a `SHA256SUMS` file. Compare the checksum of your file with the line that has the same file name.
+
+```powershell
+# Windows, in PowerShell
+Get-FileHash .\Mgla-*-windows-amd64-setup.exe -Algorithm SHA256
 ```
 
-## Build
+```bash
+# macOS
+shasum -a 256 Mgla-*-macos-arm64.dmg
 
-1. Update submodules
+# Linux, with SHA256SUMS in the same folder
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+`SHA256SUMS` is signed with an Ed25519 key, and the signature is in `SHA256SUMS.sig`. The app checks both before it installs an update. The public key is in [`lib/common/update_signing.dart`](lib/common/update_signing.dart).
+
+## Start using it
+
+1. Install the app and open it.
+2. Create an account in the app, or paste the access key from [your account](https://mgla.app/en/cab).
+3. Start the free trial or choose a plan, then press the connect button.
+
+There are no automatic charges: the subscription ends unless you pay for it again.
+
+## Support
+
+- Telegram: [@mgla_support_bot](https://t.me/mgla_support_bot)
+- Email: support@mgla.app. Please write there about security problems too.
+
+## Built on FlClash
+
+Mgla is a fork of [FlClash](https://github.com/concord-net/FlClash) by chen08209 and uses the [mihomo](https://github.com/MetaCubeX/mihomo) core. Thanks to their authors. They do not run Mgla VPN and do not answer for it.
+
+The code is under the [GPL-3.0](LICENSE) license. What we changed and why is written in [MGLA.md](MGLA.md), in Russian.
+
+## Build from source
+
+1. Get the submodules:
+
    ```bash
    git submodule update --init --recursive
    ```
 
-2. Install `Flutter` and `Golang` environment
+2. Install Flutter, Go and Rust. For Android you also need the Android SDK and NDK, for Windows GCC and Inno Setup.
 
-3. Build Application
+   On Linux:
 
-    - android
+   ```bash
+   sudo apt-get install -y libayatana-appindicator3-dev
+   ```
 
-        1. Install `Android SDK`, `Android NDK`
+3. Run the build on the matching system:
 
-        2. Set `ANDROID_NDK` environment variable
+   ```bash
+   dart setup.dart android   # or windows, linux, macos
+   ```
 
-        3. Run build script
+On Android other apps can control the connection with the actions `app.mgla.action.START`, `app.mgla.action.STOP` and `app.mgla.action.TOGGLE`.
 
-           ```bash
-           dart setup.dart android
-           ```
+## По-русски
 
-    - windows
+Mgla VPN: официальное приложение для Android, Android TV, Windows, macOS и Linux. Здесь лежат исходный код и все сборки. Сам VPN платный, есть бесплатный пробный период.
 
-        1. Requires a Windows client
-
-        2. Install `GCC`, `Inno Setup`
-
-        3. Run build script
-
-           ```bash
-           dart setup.dart windows
-           ```
-
-    - linux
-
-        1. Requires a Linux client
-
-        2. Dependencies are auto-installed by setup script, or manually:
-           ```bash
-           sudo apt-get install -y libayatana-appindicator3-dev
-           ```
-
-        3. Run build script
-
-           ```bash
-           dart setup.dart linux
-           ```
-
-    - macOS
-
-        1. Requires a macOS client
-
-        2. Run build script
-
-           ```bash
-           dart setup.dart macos
-           ```
-
-## Star
-
-The easiest way to support developers is to click on the star (⭐) at the top of the page.
-
-<p style="text-align: center;">
-    <a href="https://api.star-history.com/svg?repos=chen08209/FlClash&Date">
-        <img alt="start" width=50% src="https://api.star-history.com/svg?repos=chen08209/FlClash&Date"/>
-    </a>
-</p>
+- **Скачать:** [mgla.app/download](https://mgla.app/download) подскажет нужный файл. Все сборки есть на [странице выпусков](https://github.com/mglaapp/Mgla/releases/latest). Больше нигде мы приложение не выкладываем.
+- **Проверить файл:** сравните его контрольную сумму со строкой в `SHA256SUMS`, команды выше. Обновления приложение проверяет само.
+- **Начать:** создайте аккаунт в приложении или вставьте ключ из [личного кабинета](https://mgla.app/cab). Автосписаний нет.
+- **Поддержка:** [@mgla_support_bot](https://t.me/mgla_support_bot) или support@mgla.app.
+- **Основа:** [FlClash](https://github.com/concord-net/FlClash) и ядро [mihomo](https://github.com/MetaCubeX/mihomo), лицензия GPL-3.0.
