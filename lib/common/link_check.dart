@@ -11,11 +11,13 @@ bool isLegacyTestUrl(String? url) =>
     url != null && url.contains(_legacyTestUrlMark);
 
 /// The subscription names a server reached through a bridge `DE Reality via RU` (omnivpn
-/// sub.bridge_suffix, 17-11): the bridge in Russia forwards to the same node.
-const bridgeProxyMark = ' via RU';
+/// sub.bridge_suffix, 17-11): the bridge in Russia forwards to the same node. The bridges are
+/// numbered: `via RU2` and `via RU3` replaced the first one on 16-12, and an exact ` via RU`
+/// stopped matching, so the app no longer said «via Russia».
+final bridgeProxyMark = RegExp(r' via RU\d*$');
 
 bool isBridgeProxy(String? name) =>
-    name != null && name.endsWith(bridgeProxyMark);
+    name != null && bridgeProxyMark.hasMatch(name);
 
 enum LinkStatus { idle, checking, ok, switched, failed }
 

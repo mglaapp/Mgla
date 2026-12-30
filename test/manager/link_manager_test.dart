@@ -63,6 +63,33 @@ void main() {
     );
   });
 
+  test('two numbered bridges behind hidden groups are «via Russia» too', () {
+    // The subscription since 16-12: the bridges sit in hidden url-test groups.
+    final groups = [
+      _g('Mgla', GroupType.Selector, ['Auto', 'Mgla DE'], now: 'Auto'),
+      _g('Auto', GroupType.Fallback, [
+        'Auto direct',
+        'Auto bridges',
+      ], now: 'Auto bridges'),
+      _g(
+        'Auto bridges',
+        GroupType.URLTest,
+        ['Mgla DE Reality via RU2', 'Mgla DE Reality via RU3'],
+        now: 'Mgla DE Reality via RU3',
+        hidden: true,
+      ),
+      _g('Mgla DE', GroupType.Fallback, [
+        'Mgla DE Reality',
+        'Mgla DE via bridges',
+      ], now: 'Mgla DE Reality'),
+    ];
+    expect(linkGoesViaBridge(groups, 'Mgla', const {'Mgla': 'Auto'}), isTrue);
+    expect(
+      linkGoesViaBridge(groups, 'Mgla', const {'Mgla': 'Mgla DE'}),
+      isFalse,
+    );
+  });
+
   test('«via Russia» is read from where the picks really end', () {
     const chose = {'Mgla': 'Mgla DE'};
     expect(linkGoesViaBridge(_bridged(), 'Mgla', chose), isFalse);

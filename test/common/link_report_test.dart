@@ -30,6 +30,10 @@ void main() {
           'Mgla DE Reality via RU',
         ): 'ok:de:via',
         linkReportState(
+          const LinkVerdict(LinkStatus.switched, via: true),
+          'Mgla LV Reality via RU3',
+        ): 'switched:lv:via',
+        linkReportState(
           const LinkVerdict(LinkStatus.switched),
           'Mgla NL XHTTP 2',
         ): 'switched:nl',
@@ -64,7 +68,9 @@ void main() {
 
     test('the bridge mark is not a country', () {
       expect(linkLeafCountry('Mgla DE Reality via RU'), 'de');
+      expect(linkLeafCountry('Mgla SE XHTTP via RU2'), 'se');
       expect(linkLeafCountry('Mgla Reality via RU'), isNull);
+      expect(linkLeafCountry('Mgla Reality via RU3'), isNull);
       expect(linkLeafCountry('Mgla de Reality'), isNull);
       expect(linkLeafCountry('DIRECT'), isNull);
     });

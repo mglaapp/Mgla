@@ -253,6 +253,9 @@ void main() {
 
   test('a bridge server is told by its name', () {
     expect(isBridgeProxy('DE Reality via RU'), isTrue);
+    expect(isBridgeProxy('DE Reality via RU2'), isTrue);
+    expect(isBridgeProxy('DE XHTTP 2 via RU12'), isTrue);
+    expect(isBridgeProxy('DE via bridges'), isFalse);
     expect(isBridgeProxy('DE Reality'), isFalse);
     expect(isBridgeProxy('Mgla DE'), isFalse);
     expect(isBridgeProxy(null), isFalse);

@@ -31,12 +31,10 @@ String linkReportState(LinkVerdict verdict, String? leaf) {
 final _countryWord = RegExp(r'(?:^|\s)([A-Z]{2})(?=\s|$)');
 
 /// The server's country from its name in our subscription: `Mgla DE Reality`,
-/// `Mgla DE AmneziaWG`, `Mgla DE Reality via RU` -> `de` (the bridge mark is not a country).
+/// `Mgla DE AmneziaWG`, `Mgla DE Reality via RU2` -> `de` (the bridge mark is not a country).
 String? linkLeafCountry(String? leaf) {
   if (leaf == null) return null;
-  final name = isBridgeProxy(leaf)
-      ? leaf.substring(0, leaf.length - bridgeProxyMark.length)
-      : leaf;
+  final name = leaf.replaceFirst(bridgeProxyMark, '');
   return _countryWord.firstMatch(name)?.group(1)?.toLowerCase();
 }
 
