@@ -151,6 +151,23 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
+  /// Профиль своего аккаунта: человек остаётся на своём экране, а `false` значит «повторите с тем
+  /// же адресом», иначе после сбоя связи он завёл бы второй аккаунт.
+  Future<bool> addAccountProfile(String url) async {
+    if (ref.read(profilesProvider).any((p) => p.url == url)) return true;
+    final profile = await globalState.loadingRun(
+      tag: LoadingTag.profiles,
+      () => Profile.normal(
+        url: url,
+      ).update(validate: (path) => _core.validateConfig(path)),
+      title: currentAppLocalizations.addProfile,
+      silence: true,
+    );
+    if (profile == null) return false;
+    putProfile(profile);
+    return true;
+  }
+
   void setProfileAndAutoApply(Profile profile) {
     ref.read(profilesProvider.notifier).put(profile);
     if (profile.id == ref.read(currentProfileIdProvider)) {

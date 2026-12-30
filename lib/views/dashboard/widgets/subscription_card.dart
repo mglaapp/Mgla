@@ -321,7 +321,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
       return (l.accessNotPaid, scheme.error, action);
     }
     final days = status.daysLeft;
-    final line = days == null
+    final line = days == null || days < 1
         ? l.subscriptionUntil(expire.show)
         : l.subscriptionUntilDays('$days', expire.show);
     return (

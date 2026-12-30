@@ -143,6 +143,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('последние часы: дата вместо «0 дн.»', (tester) async {
+    final server = _Server(Result.success(_status(daysLeft: 0)));
+    await _pump(tester, url: _ourUrl, server: server);
+    final l = _l(tester);
+    final line = l.subscriptionUntil('2026-11-12');
+
+    expect(find.text(line), findsOneWidget);
+    expect(find.text(l.subscriptionUntilDays('0', '2026-11-12')), findsNothing);
+    expect(_lineColor(tester, line), MglaPalette.warn);
+  });
+
   testWidgets('высота как у соседних плиток — одна строка сетки', (
     tester,
   ) async {

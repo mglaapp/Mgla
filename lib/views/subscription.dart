@@ -100,6 +100,8 @@ Future<bool> openUsdt(
       false;
 }
 
+const _pagePadding = EdgeInsets.fromLTRB(12, 8, 12, 24);
+
 /// Уведомления, закрытые человеком в этом запуске. id меняется со сроком — следующее не спрячется.
 final dismissedNotices = <String>{};
 
@@ -207,6 +209,9 @@ Future<void> refreshAccountProfile(WidgetRef ref, String accessKey) async {
 bool accessJustAppeared(AccountStatus? before, AccountStatus? now) =>
     before != null && !before.active && now != null && now.active;
 
+String _gigabytes(double value) =>
+    value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1);
+
 String trialOfferText(BuildContext context, TrialOffer trial) {
   final l = context.appLocalizations;
   if (trial.retry) return '${l.trialAgain} · ${l.daysCount(trial.days)}';
@@ -219,20 +224,37 @@ String trialOfferText(BuildContext context, TrialOffer trial) {
 /// Показать её обязательно и именно здесь: аккаунт из приложения ни к чему не привязан, и
 /// человек, потерявший ссылку, теряет вход на сайт навсегда. Приложение её не хранит —
 /// хранить ссылку входа значит хранить пароль.
-Future<void> createAccountFlow(BuildContext context, WidgetRef ref) async {
-  final result = await request.createAccount();
-  if (!context.mounted) return;
-  if (result.isError) return complainPayment(context, result.message);
+///
+/// Карточка с кнопкой исчезает, как только встаёт профиль, поэтому навигатор и действия берутся до
+/// первого ожидания: по её context экран со ссылкой уже не открылся бы.
+Future<void> createAccountFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  Future<Result<NewAccount>> Function()? create,
+}) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final profiles = ref.read(profilesActionProvider.notifier);
+  final page = ref.read(currentPageLabelProvider.notifier);
+  final result = await (create ?? request.createAccount)();
+  if (!navigator.mounted) return;
+  if (result.isError) {
+    return complainPayment(navigator.context, result.message);
+  }
   final account = result.data!;
-  await ref
-      .read(profilesActionProvider.notifier)
-      .addProfileFormURL(account.subUrl);
-  if (!context.mounted) return;
+  await profiles.addAccountProfile(account.subUrl);
+  if (!navigator.mounted) return;
+  navigator.popUntil((route) => route.isFirst);
+  page.toPage(PageLabel.dashboard);
   // Не окно со ссылкой, а экран возврата доступа: почта и телеграм вперёд, ссылка последней.
   // Показать ссылку первой значит предложить как основной способ то, что равно паролю.
   await BaseNavigator.push(
-    context,
-    RecoveryView(accessKey: account.key, loginUrl: account.loginUrl),
+    navigator.context,
+    RecoveryView(
+      accessKey: account.key,
+      loginUrl: account.loginUrl,
+      subUrl: account.subUrl,
+      trial: account.trial,
+    ),
   );
 }
 
@@ -498,6 +520,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   AccountStatus? _status;
   String? _errorCode;
   bool _busy = false;
+  int _asked = 0;
   final _plansKey = GlobalKey();
 
   @override
@@ -509,18 +532,22 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   String? get _key => ourAccessKey(ref.read(profilesStateProvider));
 
   Future<void> _load() async {
-    final key = _key;
-    if (key == null) {
-      if (mounted) setState(() => _status = null);
-      return;
-    }
-    setState(() => _busy = true);
-    final result = await (widget.fetchStatus ?? request.accountStatus)(key);
     if (!mounted) return;
+    final key = _key;
+    final asked = ++_asked;
+    setState(() {
+      _busy = key != null;
+      if (_status?.key != key) _status = null;
+      if (key == null) _errorCode = null;
+    });
+    if (key == null) return;
+    final result = await (widget.fetchStatus ?? request.accountStatus)(key);
+    // Ответ на прежний вопрос: ключ сменился или статус уже перечитывают заново.
+    if (!mounted || asked != _asked) return;
     final before = _status;
     setState(() {
       _busy = false;
-      _status = result.isSuccess ? result.data : null;
+      if (result.isSuccess) _status = result.data;
       _errorCode = result.isError ? result.message : null;
     });
     if (accessJustAppeared(before, _status) ||
@@ -806,6 +833,50 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     );
   }
 
+  /// Ключ есть, а статуса ещё нет. Предложить здесь «Создать аккаунт» значит увести человека,
+  /// который уже платил, на второй аккаунт из-за плохой связи.
+  Widget _buildPending() {
+    final l = context.appLocalizations;
+    final code = _errorCode;
+    return CommonCard(
+      key: const ValueKey('account-pending'),
+      type: CommonCardType.filled,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.subscription, style: context.textTheme.titleMedium?.toBold),
+            const SizedBox(height: 8),
+            Text(
+              code == null ? l.loading : serverErrorText(l, code),
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: code == null
+                    ? context.colorScheme.onSurfaceVariant
+                    : context.colorScheme.error,
+              ),
+            ),
+            if (code != null) ...[
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _load,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l.trialAgain),
+                  ),
+                  if (code == 'unknown_key') const AccessKeyButton(),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildNoAccount() {
     final l = context.appLocalizations;
     return CommonCard(
@@ -861,7 +932,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               ? l.trialPeriod
               : status.active
               ? l.accessPaidUntil
-              : l.accessNotPaid,
+              : expire != null
+              ? l.accessNotPaid
+              : null,
           items: [
             DecorationListItem(
               title: Text(
@@ -872,8 +945,10 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                     : l.accessNotPaid,
                 style: context.textTheme.titleMedium?.toBold,
               ),
-              subtitle: quota != null
-                  ? TooltipLabel('${used ?? 0} / $quota GB')
+              subtitle: quota != null && status.active
+                  ? TooltipLabel(
+                      '${_gigabytes(used ?? 0)} / ${_gigabytes(quota)} ${l.planGb}',
+                    )
                   : null,
             ),
           ],
@@ -964,23 +1039,23 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 912),
           child: ListView(
-            padding: kMaterialListPadding.copyWith(
-              top: 8,
-              bottom: 24,
-              left: 12,
-              right: 12,
-            ),
+            padding: _pagePadding,
             children: [
               if (_busy)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 12),
                   child: LinearProgressIndicator(minHeight: 2),
                 ),
-              if (status == null) _buildNoAccount() else _buildStatus(status),
-              if (_errorCode != null) ...[
+              if (status != null)
+                _buildStatus(status)
+              else if (_key == null)
+                _buildNoAccount()
+              else
+                _buildPending(),
+              if (status != null && _errorCode != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  context.appLocalizations.errNetwork,
+                  serverErrorText(context.appLocalizations, _errorCode!),
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.colorScheme.error,
                   ),
@@ -1055,51 +1130,54 @@ class _UsdtPayViewState extends ConsumerState<_UsdtPayView> {
     final invoice = widget.invoice;
     return BaseScaffold(
       title: l.payUsdt,
-      body: Padding(
-        padding: kMaterialListPadding.copyWith(top: 16, bottom: 16),
-        child: ListView(
-          children: [
-            if (invoice.qrSvg.isNotEmpty) ...[
-              // Картинка собрана сервером. Кошелёк подставит адрес и сумму сам — ручной ввод
-              // суммы это главный источник «перевёл не столько, доступ не включился».
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  color: Colors.white,
-                  child: SvgPicture.string(
-                    invoice.qrSvg,
-                    width: 200,
-                    height: 200,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 912),
+          child: ListView(
+            padding: _pagePadding,
+            children: [
+              if (invoice.qrSvg.isNotEmpty) ...[
+                // Картинка собрана сервером. Кошелёк подставит адрес и сумму сам — ручной ввод
+                // суммы это главный источник «перевёл не столько, доступ не включился».
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    color: Colors.white,
+                    child: SvgPicture.string(
+                      invoice.qrSvg,
+                      width: 200,
+                      height: 200,
+                    ),
                   ),
                 ),
+                const SizedBox(height: 16),
+              ],
+              generateSectionV3(
+                title: l.payUsdt,
+                items: [
+                  _row(l.usdtAmount, invoice.amount),
+                  _row(l.usdtAddress, invoice.address),
+                  DecorationListItem(
+                    title: Text(l.usdtNetwork),
+                    subtitle: TooltipLabel(invoice.network),
+                  ),
+                  DecorationListItem(
+                    title: Text(l.minutesLeftLabel),
+                    subtitle: TooltipLabel('${invoice.minutesLeft}'),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
-            ],
-            generateSectionV3(
-              title: l.payUsdt,
-              items: [
-                _row(l.usdtAmount, invoice.amount),
-                _row(l.usdtAddress, invoice.address),
-                DecorationListItem(
-                  title: Text(l.usdtNetwork),
-                  subtitle: TooltipLabel(invoice.network),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _busy ? null : _check,
+                  icon: const Icon(Icons.done),
+                  label: Text(l.iPaid),
                 ),
-                DecorationListItem(
-                  title: Text(l.minutesLeftLabel),
-                  subtitle: TooltipLabel('${invoice.minutesLeft}'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _busy ? null : _check,
-                icon: const Icon(Icons.done),
-                label: Text(l.iPaid),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1123,17 +1201,25 @@ class RecoveryView extends ConsumerStatefulWidget {
   final String accessKey;
   final String? loginUrl;
 
+  /// Только при создании: адрес, по которому профиль ещё можно догрузить, и обещанный пробный.
+  final String? subUrl;
+  final TrialOffer? trial;
+
   final bool forTrial;
   final Future<Result<AccountStatus>> Function(String)? fetchStatus;
   final Future<Result<int>> Function(String, String)? sendEmail;
+  final Future<Result<String>> Function(String)? bindTelegram;
 
   const RecoveryView({
     super.key,
     required this.accessKey,
     this.loginUrl,
+    this.subUrl,
+    this.trial,
     this.forTrial = false,
     this.fetchStatus,
     this.sendEmail,
+    this.bindTelegram,
   });
 
   @override
@@ -1147,6 +1233,7 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
   final _email = TextEditingController();
   bool _busy = false;
   bool _mailSent = false;
+  bool _botOpened = false;
   late final AppLifecycleListener _listener;
   AccountStatus? _verified;
   String? _mailHint;
@@ -1156,7 +1243,7 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
     super.initState();
     _listener = AppLifecycleListener(
       onResume: () {
-        if (_mailSent && !_busy) unawaited(_checkMail());
+        if ((_mailSent || _botOpened) && !_busy) unawaited(_checkMail());
       },
     );
   }
@@ -1176,6 +1263,11 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
       } else if (status.active) {
         await refreshAccountProfile(ref, widget.accessKey);
         if (mounted) Navigator.of(context).pop();
+      } else if (_botOpened && status.trial?.needTelegram == false) {
+        setState(() {
+          _verified = status;
+          _mailHint = l.homeLinked;
+        });
       } else if (status.trial?.verifiedEmail == true) {
         setState(() {
           _verified = status;
@@ -1239,7 +1331,7 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
 
   Future<void> _sendMail() async {
     final address = _email.text.trim();
-    if (address.isEmpty) return;
+    if (address.isEmpty || _busy) return;
     setState(() => _busy = true);
     final result = await (widget.sendEmail ?? request.bindEmail)(
       widget.accessKey,
@@ -1260,7 +1352,9 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
 
   Future<void> _bindTelegram() async {
     setState(() => _busy = true);
-    final result = await request.bindTelegram(widget.accessKey);
+    final result = await (widget.bindTelegram ?? request.bindTelegram)(
+      widget.accessKey,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (result.isError) {
@@ -1268,6 +1362,47 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
       return;
     }
     await dialogs.openUrl(result.data!);
+    if (mounted) setState(() => _botOpened = true);
+  }
+
+  Future<void> _retryProfile() async {
+    final url = widget.subUrl;
+    if (_busy || url == null) return;
+    setState(() => _busy = true);
+    await ref.read(profilesActionProvider.notifier).addAccountProfile(url);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Widget _buildSendMail() {
+    final onPressed = _busy || _verified != null ? null : _sendMail;
+    const icon = Icon(Icons.send, size: 18);
+    final label = Text(context.appLocalizations.sendLetter);
+    return _mailSent
+        ? OutlinedButton.icon(onPressed: onPressed, icon: icon, label: label)
+        : FilledButton.icon(onPressed: onPressed, icon: icon, label: label);
+  }
+
+  Widget _buildLostProfile() {
+    final l = context.appLocalizations;
+    return CommonCard(
+      key: const ValueKey('profile-lost'),
+      type: CommonCardType.filled,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(l.homeRetryProfile),
+            FilledButton.icon(
+              onPressed: _busy ? null : _retryProfile,
+              icon: const Icon(Icons.refresh),
+              label: Text(l.trialAgain),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _complain(String code) {
@@ -1289,131 +1424,170 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
     final loginUrl = widget.loginUrl;
+    final trial = widget.trial;
+    final offersTrial = trial != null && trial.needTelegram && trial.emailTrial;
+    final lost =
+        widget.subUrl != null &&
+        !ref.watch(profilesProvider).any((p) => p.url == widget.subUrl);
     return BaseScaffold(
-      title: widget.forTrial ? l.trialViaEmail : l.recoverAccess,
-      body: Padding(
-        padding: kMaterialListPadding.copyWith(top: 16, bottom: 16),
-        child: ListView(
-          children: [
-            Text(
-              widget.forTrial ? l.trialContact : l.recoverAccessTip,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            generateSectionV3(
-              title: l.bindEmail,
-              items: [
-                DecorationListItem(
-                  title: TextField(
-                    controller: _email,
-                    enabled: !_busy && _verified == null,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      labelText: l.emailAddress,
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                  ),
-                  subtitle: _mailSent ? TooltipLabel(l.letterSent) : null,
-                  trailing: IconButton(
-                    tooltip: l.sendLetter,
-                    onPressed: _busy || _verified != null ? null : _sendMail,
-                    icon: const Icon(Icons.send),
-                  ),
+      title: widget.forTrial
+          ? l.trialViaEmail
+          : offersTrial
+          ? l.trialPeriod
+          : l.recoverAccess,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 912),
+          child: ListView(
+            padding: _pagePadding,
+            children: [
+              if (lost) ...[_buildLostProfile(), const SizedBox(height: 16)],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
                 ),
-              ],
-            ),
-            if (_mailSent) ...[
-              const SizedBox(height: 12),
-              Text(_mailHint ?? l.trialMailNext),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: _busy
-                    ? null
-                    : _verified != null
-                    ? _claimVerified
-                    : _checkMail,
-                child: Text(
-                  _verified != null
-                      ? trialOfferText(context, _verified!.trial!)
-                      : l.trialCheckMail,
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            if (!widget.forTrial && _verified == null)
-              generateSectionV3(
-                title: l.bindTelegram,
-                items: [
-                  DecorationListItem(
-                    title: Text(l.bindTelegram),
-                    trailing: FilledButton(
-                      onPressed: _busy ? null : _bindTelegram,
-                      child: Text(l.confirm),
-                    ),
-                  ),
-                ],
-              ),
-            if (loginUrl != null && loginUrl.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              generateSectionV3(
-                title: l.loginLinkTitle,
-                items: [
-                  DecorationListItem(
-                    title: Text(
-                      l.loginLinkWarning,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: context.colorScheme.error,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    if (offersTrial)
+                      Text(
+                        trialOfferText(context, trial),
+                        style: context.textTheme.titleMedium?.toBold,
                       ),
-                    ),
-                  ),
-                  if (!_linkShown)
-                    DecorationListItem(
-                      title: Text(l.showLink),
-                      trailing: TextButton(
-                        onPressed: _showLink,
-                        child: Text(l.showLink),
-                      ),
-                    )
-                  else ...[
-                    DecorationListItem(
-                      title: SelectableText(
-                        loginUrl,
-                        style: context.textTheme.bodySmall,
-                      ),
-                      trailing: IconButton(
-                        tooltip: l.copy,
-                        icon: const Icon(Icons.copy),
-                        onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: loginUrl),
-                          );
-                          if (mounted) dialogs.showNotifier(l.copy);
-                        },
-                      ),
-                    ),
-                    DecorationListItem(
-                      title: FilledButton(
-                        // Недоступна, пока идёт отсчёт: подтверждение «я понял» до чтения
-                        // предупреждения ничего не подтверждает.
-                        onPressed: _countdown > 0
-                            ? null
-                            : () => Navigator.of(context).pop(),
-                        child: Text(
-                          _countdown > 0
-                              ? '${l.savedIt} ($_countdown)'
-                              : l.savedIt,
-                        ),
+                    Text(
+                      widget.forTrial || offersTrial
+                          ? l.trialContact
+                          : l.recoverAccessTip,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
+                ),
+              ),
+              generateSectionV3(
+                title: l.bindEmail,
+                items: [
+                  DecorationListItem(
+                    minVerticalPadding: 16,
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        TextField(
+                          controller: _email,
+                          enabled: !_busy && _verified == null,
+                          keyboardType: TextInputType.emailAddress,
+                          autocorrect: false,
+                          onSubmitted: (_) => _sendMail(),
+                          decoration: InputDecoration(
+                            labelText: l.emailAddress,
+                            border: const OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                        ),
+                        _buildSendMail(),
+                      ],
+                    ),
+                    subtitle: _mailSent ? TooltipLabel(l.letterSent) : null,
+                  ),
                 ],
               ),
+              if (_mailSent || _verified != null) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Text(_mailHint ?? l.trialMailNext),
+                ),
+                FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : _verified != null
+                      ? _claimVerified
+                      : _checkMail,
+                  child: Text(
+                    _verified != null
+                        ? trialOfferText(context, _verified!.trial!)
+                        : l.trialCheckMail,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              if (!widget.forTrial && _verified == null)
+                generateSectionV3(
+                  title: l.bindTelegram,
+                  items: [
+                    DecorationListItem(
+                      title: Text(l.bindTelegram),
+                      trailing: FilledButton(
+                        onPressed: _busy ? null : _bindTelegram,
+                        child: Text(l.confirm),
+                      ),
+                    ),
+                  ],
+                ),
+              if (loginUrl != null && loginUrl.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                generateSectionV3(
+                  title: l.loginLinkTitle,
+                  items: [
+                    DecorationListItem(
+                      title: Text(
+                        l.loginLinkWarning,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: context.colorScheme.error,
+                        ),
+                      ),
+                    ),
+                    if (!_linkShown)
+                      DecorationListItem(
+                        title: Text(l.showLink),
+                        trailing: TextButton(
+                          onPressed: _showLink,
+                          child: Text(l.showLink),
+                        ),
+                      )
+                    else ...[
+                      DecorationListItem(
+                        title: SelectableText(
+                          loginUrl,
+                          style: context.textTheme.bodySmall,
+                        ),
+                        trailing: IconButton(
+                          tooltip: l.copy,
+                          icon: const Icon(Icons.copy),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: loginUrl),
+                            );
+                            if (mounted) dialogs.showNotifier(l.copy);
+                          },
+                        ),
+                      ),
+                      DecorationListItem(
+                        title: FilledButton(
+                          // Недоступна, пока идёт отсчёт: подтверждение «я понял» до чтения
+                          // предупреждения ничего не подтверждает.
+                          onPressed: _countdown > 0
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                          child: Text(
+                            _countdown > 0
+                                ? '${l.savedIt} ($_countdown)'
+                                : l.savedIt,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
