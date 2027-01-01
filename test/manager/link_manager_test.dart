@@ -1,8 +1,19 @@
-import 'package:fl_clash/common/link_check.dart';
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/link_manager.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../helpers/test_profiles.dart';
+
+class _Core extends Mock implements CoreHandlerInterface {}
 
 Proxy _p(String name) => Proxy(name: name, type: 'Vless');
 
@@ -103,5 +114,109 @@ void main() {
       linkGoesViaBridge(_bridged(autoNow: 'DE Reality via RU'), 'Mgla', auto),
       isTrue,
     );
+  });
+
+  group('a server that left the subscription', () {
+    test('is found in url-test and fallback groups only', () {
+      expect(
+        staleLinkPicks(_bridged(), const {
+          'Mgla': 'Mgla PL',
+          'Auto': 'DE Reality via RU',
+          'Auto direct': '',
+          'Mgla DE': 'DE Reality via RU1',
+          'Someone else': 'X',
+        }),
+        ['Mgla DE'],
+      );
+      expect(staleLinkPicks(_bridged(), const {}), isEmpty);
+    });
+
+    test('a group that lists nothing yet keeps its pick', () {
+      expect(
+        staleLinkPicks(
+          [_g('Auto', GroupType.Fallback, const [])],
+          const {'Auto': 'DE Reality'},
+        ),
+        isEmpty,
+      );
+    });
+
+    group('the check lets the group choose by itself again', () {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      late _Core core;
+
+      setUpAll(() async {
+        registerFallbackValue(
+          const ChangeProxyParams(groupName: 'G', proxyName: 'P'),
+        );
+        await AppLocalizations.load(const Locale('en'));
+      });
+
+      Future<ProviderContainer> checked(Map<String, String> picks) async {
+        core = _Core();
+        when(() => core.changeProxy(any())).thenAnswer((_) async => '');
+        when(core.closeConnections).thenAnswer((_) async => true);
+        when(core.resetConnections).thenAnswer((_) async => true);
+        when(
+          () => core.asyncTestDelay(any(), any()),
+        ).thenAnswer((i) async => const Delay(name: 'x', url: 'y', value: 70));
+        when(core.getProxies).thenThrow(StateError('not asked here'));
+        final container = ProviderContainer(
+          overrides: [
+            coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+            profilesProvider.overrideWith(
+              () => TestProfiles([
+                Profile(
+                  id: 1,
+                  autoUpdateDuration: Duration.zero,
+                  url:
+                      '$subscriptionSite${subscriptionPath}9ac0394dfc2f68b5846e7ac4',
+                  selectedMap: picks,
+                ),
+              ]),
+            ),
+            currentProfileIdProvider.overrideWithBuild((_, _) => 1),
+            isStartProvider.overrideWithValue(true),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(groupsProvider.notifier).value = _bridged();
+        await container.read(linkCheckProvider.notifier).check();
+        return container;
+      }
+
+      Iterable<ChangeProxyParams> changes() => verify(
+        () => core.changeProxy(captureAny()),
+      ).captured.cast<ChangeProxyParams>();
+
+      test(
+        'a vanished pick is cleared in the core and in the profile',
+        () async {
+          final container = await checked(const {
+            'Mgla': 'Mgla DE',
+            'Mgla DE': 'DE Reality via RU1',
+          });
+          expect(changes(), [
+            const ChangeProxyParams(groupName: 'Mgla DE', proxyName: ''),
+          ]);
+          expect(container.read(currentProfileProvider)!.selectedMap, {
+            'Mgla': 'Mgla DE',
+            'Mgla DE': '',
+          });
+        },
+      );
+
+      test('a pick the subscription still has is left alone', () async {
+        final container = await checked(const {
+          'Mgla': 'Mgla DE',
+          'Mgla DE': 'DE Reality via RU',
+        });
+        verifyNever(() => core.changeProxy(any()));
+        expect(
+          container.read(currentProfileProvider)!.selectedMap['Mgla DE'],
+          'DE Reality via RU',
+        );
+      });
+    });
   });
 }

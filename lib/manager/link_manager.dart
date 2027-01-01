@@ -36,6 +36,18 @@ LinkPick? _linkPick(GroupType type) => switch (type) {
   _ => null,
 };
 
+/// A fallback told to hold a server it no longer has stays on its first one and never tries the next.
+List<String> staleLinkPicks(
+  List<Group> groups,
+  Map<String, String> selectedMap,
+) => [
+  for (final g in groups)
+    if (_linkPick(g.type) != null && g.all.isNotEmpty)
+      if (selectedMap[g.name] case final pick?
+          when pick.isNotEmpty && !g.all.any((p) => p.name == pick))
+        g.name,
+];
+
 /// True when the main selector ends on a server reached through the bridge in Russia.
 bool linkGoesViaBridge(
   List<Group> groups,
@@ -119,6 +131,14 @@ class LinkCheck extends Notifier<LinkVerdict> {
     }
   }
 
+  Future<void> _dropStalePicks(List<Group> groups) async {
+    final picks = ref.read(currentProfileProvider)?.selectedMap ?? const {};
+    final proxies = ref.read(proxiesActionProvider.notifier);
+    for (final name in staleLinkPicks(groups, picks)) {
+      await proxies.changeProxy(groupName: name, proxyName: '');
+    }
+  }
+
   Future<void> check({bool quiet = false}) async {
     if (_running) {
       _again = true;
@@ -133,6 +153,8 @@ class LinkCheck extends Notifier<LinkVerdict> {
       final groups = ref.read(groupsProvider);
       final main = linkMainGroup(groups);
       if (main == null) return;
+      await _dropStalePicks(groups);
+      if (!ref.mounted || !_wanted) return;
       final selected =
           ref.read(selectedProxyNameProvider(main.name)) ?? main.now ?? '';
       if (selected.isEmpty) return;
