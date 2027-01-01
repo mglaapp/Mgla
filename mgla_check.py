@@ -513,7 +513,8 @@ def main() -> int:
     check("ссылка входа приложением НЕ хранится (её нет ни в одном хранилище)",
           "loginUrl" in sub and "SharedPreferences" not in sub and "setString" not in sub)
     check("экран возврата открывается и позже, но уже без ссылки",
-          "RecoveryView(accessKey: status.key)" in sub)
+          any("loginUrl" not in sub[m.start():m.start() + 220]
+              for m in re.finditer(r"RecoveryView\(\s*accessKey: status\.key", sub)))
     check("QR рисуется, только когда картинка пришла с сервера",
           "invoice.qrSvg.isNotEmpty" in sub and "SvgPicture.string" in sub)
     api_dart = read("lib/models/account.dart")

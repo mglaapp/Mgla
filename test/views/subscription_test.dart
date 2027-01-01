@@ -170,6 +170,70 @@ void main() {
     expect(accessJustAppeared(st(false), null), isFalse);
   });
 
+  for (final (name, link, ways) in const [
+    ('ничего не привязано', {'telegram': false}, null),
+    ('привязан телеграм', {'telegram': true}, 'Telegram'),
+    ('привязана почта', {'telegram': false, 'email_linked': true}, 'почта'),
+    (
+      'и то и другое',
+      {'telegram': true, 'email_linked': true},
+      'почта, Telegram',
+    ),
+  ]) {
+    testWidgets('«Как вернуть доступ»: $name', (tester) async {
+      const key = '9ac0394dfc2f68b5846e7ac4';
+      final status = AccountStatus.fromJson({
+        'key': key,
+        'active': true,
+        'expires_at': '2027-01-29T09:00:00+00:00',
+        'checkout': {
+          'rub_methods': ['sbp'],
+          ...link,
+          'offers': [
+            {'code': '1m', 'dev': 5, 'quota_gb': 75, 'days': 30, 'price': 199},
+          ],
+        },
+      })!;
+      final container = _containerFor(
+        tester,
+        profiles: [
+          Profile.normal(
+            label: 'p',
+            url: '$subscriptionSite$subscriptionPath$key',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('ru'),
+            child: SubscriptionView(
+              fetchStatus: (_) async => Result.success(status),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = tester.element(find.byType(SubscriptionView)).appLocalizations;
+      final shown = ways == null
+          ? l.recoverAccessTip
+          : l.recoverAccessLinked(ways);
+      expect(find.textContaining('29 янв. 2027'), findsOneWidget);
+      expect(find.text(shown), findsOneWidget);
+
+      await tester.tap(find.text(l.recoverAccess));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(RecoveryView),
+          matching: find.text(shown),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets(
     'бесплатный пробный (10-11): «3 дня бесплатно», без цены и без «оплата картой»',
     (tester) async {

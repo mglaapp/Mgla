@@ -116,29 +116,32 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m38(count) => "${count} прокси";
 
-  static String m39(count) =>
-      "${Intl.plural(count, one: '${count} правило', few: '${count} правила', many: '${count} правил', other: '${count} правила')}";
+  static String m39(ways) =>
+      "Уже привязано: ${ways}. На другом устройстве войдите так же на mgla.app, и доступ вернётся.";
 
   static String m40(count) =>
+      "${Intl.plural(count, one: '${count} правило', few: '${count} правила', many: '${count} правил', other: '${count} правила')}";
+
+  static String m41(count) =>
       "${Intl.plural(count, one: '${count} секунда', few: '${count} секунды', many: '${count} секунд', other: '${count} секунды')}";
 
-  static String m41(count) => "Выбрано: ${count}";
+  static String m42(count) => "Выбрано: ${count}";
 
-  static String m42(date) => "до ${date}";
+  static String m43(date) => "до ${date}";
 
-  static String m43(days, date) => "${days} дн. · до ${date}";
+  static String m44(days, date) => "${days} дн. · до ${date}";
 
-  static String m44(days) => "${days} бесплатно";
+  static String m45(days) => "${days} бесплатно";
 
-  static String m45(days, price) => "${days} за ${price} ₽";
+  static String m46(days, price) => "${days} за ${price} ₽";
 
-  static String m46(code) => "по промокоду ${code}";
+  static String m47(code) => "по промокоду ${code}";
 
-  static String m47(site) => "или откройте ${site} на телефоне и введите код";
+  static String m48(site) => "или откройте ${site} на телефоне и введите код";
 
-  static String m48(label) => "Значение «${label}» должно быть URL";
+  static String m49(label) => "Значение «${label}» должно быть URL";
 
-  static String m49(count) =>
+  static String m50(count) =>
       "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -510,6 +513,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editRule": MessageLookupByLibrary.simpleMessage("Редактировать правило"),
     "editSsid": MessageLookupByLibrary.simpleMessage("Изменить SSID"),
     "emailAddress": MessageLookupByLibrary.simpleMessage("Адрес почты"),
+    "emailShort": MessageLookupByLibrary.simpleMessage("почта"),
     "emptyTip": m10,
     "en": MessageLookupByLibrary.simpleMessage("Английский"),
     "entries": MessageLookupByLibrary.simpleMessage(" записей"),
@@ -1109,6 +1113,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("Применить"),
     "promoCode": MessageLookupByLibrary.simpleMessage("Промокод"),
+    "promoErrNotYet": MessageLookupByLibrary.simpleMessage(
+      "Промокод ещё не начал действовать",
+    ),
     "promoErrOff": MessageLookupByLibrary.simpleMessage(
       "Промокод больше не действует",
     ),
@@ -1169,6 +1176,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "quickFill": MessageLookupByLibrary.simpleMessage("Быстрое заполнение"),
     "rainbowScheme": MessageLookupByLibrary.simpleMessage("Радуга"),
     "recoverAccess": MessageLookupByLibrary.simpleMessage("Как вернуть доступ"),
+    "recoverAccessLinked": m39,
     "recoverAccessTip": MessageLookupByLibrary.simpleMessage(
       "Аккаунт живёт в этом приложении. Привяжите почту или телеграм — иначе вернуть оплаченный доступ с другого устройства будет нечем.",
     ),
@@ -1373,7 +1381,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("Набор правил"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Цель правила"),
     "rules": MessageLookupByLibrary.simpleMessage("Правила"),
-    "rulesCount": m39,
+    "rulesCount": m40,
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
     "savedIt": MessageLookupByLibrary.simpleMessage("Я сохранил"),
@@ -1386,7 +1394,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("секунд"),
-    "secondsCount": m40,
+    "secondsCount": m41,
     "selectAll": MessageLookupByLibrary.simpleMessage("Выбрать всё"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "Выбрать MATCH-TARGET",
@@ -1405,7 +1413,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Выберите подправило",
     ),
     "selected": MessageLookupByLibrary.simpleMessage("Выбрано"),
-    "selectedCountTitle": m41,
+    "selectedCountTitle": m42,
     "sendLetter": MessageLookupByLibrary.simpleMessage("Отправить письмо"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("Авто — самый быстрый"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("Загружен"),
@@ -1487,8 +1495,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",
     ),
-    "subscriptionUntil": m42,
-    "subscriptionUntilDays": m43,
+    "subscriptionUntil": m43,
+    "subscriptionUntilDays": m44,
     "suspended": MessageLookupByLibrary.simpleMessage("Приостановлено..."),
     "sync": MessageLookupByLibrary.simpleMessage("Синхронизация"),
     "system": MessageLookupByLibrary.simpleMessage("Система"),
@@ -1555,7 +1563,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "Оплата и карта не нужны. Пробный даётся один раз на человека.",
     ),
-    "trialFreeOffer": m44,
+    "trialFreeOffer": m45,
     "trialGranted": MessageLookupByLibrary.simpleMessage(
       "Пробный период включён — можно подключаться",
     ),
@@ -1568,9 +1576,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialNotVerified": MessageLookupByLibrary.simpleMessage(
       "Подтверждения пока нет. Откройте ссылку в письме и подтвердите вход.",
     ),
-    "trialOffer": m45,
+    "trialOffer": m46,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("Пробный период"),
-    "trialPromo": m46,
+    "trialPromo": m47,
     "trialViaEmail": MessageLookupByLibrary.simpleMessage("Получить по почте"),
     "trialWaiting": MessageLookupByLibrary.simpleMessage(
       "Пробный начнётся при подключении",
@@ -1592,7 +1600,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "На этом телефоне ещё нет ключа Mgla. Добавьте ключ или войдите на mgla.app/tv в браузере.",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("Новый код"),
-    "tvOrEnterCode": m47,
+    "tvOrEnterCode": m48,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "Наведите камеру телефона на QR-код",
     ),
@@ -1626,7 +1634,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("Отдача"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Получить профиль по URL"),
-    "urlTip": m48,
+    "urlTip": m49,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("Адрес"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("Сумма"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("Сеть"),
@@ -1660,7 +1668,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "whitelistMode": MessageLookupByLibrary.simpleMessage(
       "Режим белого списка",
     ),
-    "yearsAgo": m49,
+    "yearsAgo": m50,
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
   };
 }

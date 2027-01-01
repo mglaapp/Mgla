@@ -111,10 +111,19 @@ AccountNotice? visibleNotice(AccountStatus? status) {
   return notice == null || dismissedNotices.contains(notice.id) ? null : notice;
 }
 
+String? linkedHint(BuildContext context, AccountStatus status) {
+  final l = context.appLocalizations;
+  final ways = [
+    if (status.emailLinked == true) l.emailShort,
+    if (status.telegramLinked) 'Telegram',
+  ];
+  return ways.isEmpty ? null : l.recoverAccessLinked(ways.join(', '));
+}
+
 /// Кнопка тарифа из уведомления (Ф3, 07-12): промокод кнопки закрепляется ДО оплаты — тем же запросом,
 /// что окно промокода; сервер отвечает свежим статусом. Отказ (скидка истекла или уже израсходована)
 /// не обрывает покупку, но и не показывает цену, которой не будет: оплата идёт по полной цене того же
-/// срока из общего списка. Одна дорога для экрана подписки и плитки на главном.
+/// срока из общего списка, с причиной на экране; сбой связи обрывает. Одна дорога для экрана и плитки.
 Future<void> openNoticePlan(
   BuildContext context,
   AccountStatus status,
@@ -132,9 +141,11 @@ Future<void> openNoticePlan(
     if (result.isSuccess) {
       current = result.data!;
     } else {
+      complainPayment(context, result.message);
+      if (!promoRefused(result.message)) return;
       final code = plan.code;
       plan = status.plans.where((p) => p.code == code).firstOrNull;
-      if (plan == null) return complainPayment(context, result.message);
+      if (plan == null) return;
     }
   }
   if (current.hasCatalog) {
@@ -941,7 +952,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 status.trialWaiting
                     ? l.trialWaiting
                     : expire != null
-                    ? expire.show
+                    ? MaterialLocalizations.of(context).formatShortDate(expire)
                     : l.accessNotPaid,
                 style: context.textTheme.titleMedium?.toBold,
               ),
@@ -960,12 +971,15 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
             DecorationListItem(
               minVerticalPadding: 12,
               title: Text(l.recoverAccess),
-              subtitle: Text(l.recoverAccessTip),
+              subtitle: Text(linkedHint(context, status) ?? l.recoverAccessTip),
               // Ссылки входа тут нет и быть не может: сервер отдаёт её только при создании.
               // Позже остаются почта и телеграм — и это честнее, чем показать пустое место.
               onPressed: () => BaseNavigator.push(
                 context,
-                RecoveryView(accessKey: status.key),
+                RecoveryView(
+                  accessKey: status.key,
+                  linkedHint: linkedHint(context, status),
+                ),
               ),
               trailing: const Icon(Icons.chevron_right),
             ),
@@ -1206,6 +1220,7 @@ class RecoveryView extends ConsumerStatefulWidget {
   final TrialOffer? trial;
 
   final bool forTrial;
+  final String? linkedHint;
   final Future<Result<AccountStatus>> Function(String)? fetchStatus;
   final Future<Result<int>> Function(String, String)? sendEmail;
   final Future<Result<String>> Function(String)? bindTelegram;
@@ -1217,6 +1232,7 @@ class RecoveryView extends ConsumerStatefulWidget {
     this.subUrl,
     this.trial,
     this.forTrial = false,
+    this.linkedHint,
     this.fetchStatus,
     this.sendEmail,
     this.bindTelegram,
@@ -1459,7 +1475,7 @@ class _RecoveryViewState extends ConsumerState<RecoveryView> {
                     Text(
                       widget.forTrial || offersTrial
                           ? l.trialContact
-                          : l.recoverAccessTip,
+                          : widget.linkedHint ?? l.recoverAccessTip,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: context.colorScheme.onSurfaceVariant,
                       ),

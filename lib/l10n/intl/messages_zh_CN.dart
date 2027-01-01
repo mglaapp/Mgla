@@ -102,27 +102,29 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m38(count) => "${count} 个代理";
 
-  static String m39(count) => "${count} 条规则";
+  static String m39(ways) => "已绑定：${ways}。在其他设备上用同样的方式登录 mgla.app，即可恢复访问。";
 
-  static String m40(count) => "${count} 秒";
+  static String m40(count) => "${count} 条规则";
 
-  static String m41(count) => "已选择 ${count} 项";
+  static String m41(count) => "${count} 秒";
 
-  static String m42(date) => "至 ${date}";
+  static String m42(count) => "已选择 ${count} 项";
 
-  static String m43(days, date) => "剩 ${days} 天 · 至 ${date}";
+  static String m43(date) => "至 ${date}";
 
-  static String m44(days) => "${days} 免费";
+  static String m44(days, date) => "剩 ${days} 天 · 至 ${date}";
 
-  static String m45(days, price) => "${days} · ${price} ₽";
+  static String m45(days) => "${days} 免费";
 
-  static String m46(code) => "优惠码 ${code}";
+  static String m46(days, price) => "${days} · ${price} ₽";
 
-  static String m47(site) => "或在手机上打开 ${site} 并输入代码";
+  static String m47(code) => "优惠码 ${code}";
 
-  static String m48(label) => "${label}必须为URL";
+  static String m48(site) => "或在手机上打开 ${site} 并输入代码";
 
-  static String m49(count) => "${count} 年前";
+  static String m49(label) => "${label}必须为URL";
+
+  static String m50(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -369,6 +371,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editRule": MessageLookupByLibrary.simpleMessage("编辑规则"),
     "editSsid": MessageLookupByLibrary.simpleMessage("编辑SSID"),
     "emailAddress": MessageLookupByLibrary.simpleMessage("邮箱地址"),
+    "emailShort": MessageLookupByLibrary.simpleMessage("邮箱"),
     "emptyTip": m10,
     "en": MessageLookupByLibrary.simpleMessage("英语"),
     "entries": MessageLookupByLibrary.simpleMessage("个条目"),
@@ -785,6 +788,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("使用"),
     "promoCode": MessageLookupByLibrary.simpleMessage("优惠码"),
+    "promoErrNotYet": MessageLookupByLibrary.simpleMessage("此优惠码尚未生效"),
     "promoErrOff": MessageLookupByLibrary.simpleMessage("此优惠码已失效"),
     "promoErrPaid": MessageLookupByLibrary.simpleMessage("优惠码仅限新用户：此账户已付过款"),
     "promoErrUnknown": MessageLookupByLibrary.simpleMessage("没有这个优惠码，请检查拼写"),
@@ -823,6 +827,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "quickFill": MessageLookupByLibrary.simpleMessage("一键填入"),
     "rainbowScheme": MessageLookupByLibrary.simpleMessage("彩虹"),
     "recoverAccess": MessageLookupByLibrary.simpleMessage("如何找回访问权限"),
+    "recoverAccessLinked": m39,
     "recoverAccessTip": MessageLookupByLibrary.simpleMessage(
       "账户保存在这个应用里。请绑定邮箱或 Telegram，否则在其他设备上将无法找回已付费的访问权限。",
     ),
@@ -961,7 +966,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("规则集"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("规则目标"),
     "rules": MessageLookupByLibrary.simpleMessage("规则"),
-    "rulesCount": m39,
+    "rulesCount": m40,
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否保存更改？"),
     "savedIt": MessageLookupByLibrary.simpleMessage("我已保存"),
@@ -972,7 +977,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("滚动到已选"),
     "search": MessageLookupByLibrary.simpleMessage("搜索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m40,
+    "secondsCount": m41,
     "selectAll": MessageLookupByLibrary.simpleMessage("全选"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "选择 MATCH-TARGET",
@@ -983,14 +988,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage("请选择分流策略"),
     "selectSubRule": MessageLookupByLibrary.simpleMessage("请选择子规则"),
     "selected": MessageLookupByLibrary.simpleMessage("已选择"),
-    "selectedCountTitle": m41,
+    "selectedCountTitle": m42,
     "sendLetter": MessageLookupByLibrary.simpleMessage("发送邮件"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("自动（最快）"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("繁忙"),
     "serverBusyTip": MessageLookupByLibrary.simpleMessage("该服务器繁忙，请选择其他服务器"),
     "serverMs": MessageLookupByLibrary.simpleMessage("ms"),
     "serverNotInProfile": MessageLookupByLibrary.simpleMessage(
-      "This server isn\'t in your profile yet — update the profile and try again",
+      "您的配置中还没有这个服务器，请更新配置后重试",
     ),
     "serverTitle": MessageLookupByLibrary.simpleMessage("服务器"),
     "serversLoadError": MessageLookupByLibrary.simpleMessage("无法加载服务器列表"),
@@ -1045,8 +1050,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscription": MessageLookupByLibrary.simpleMessage("订阅"),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("详情"),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("订阅信息"),
-    "subscriptionUntil": m42,
-    "subscriptionUntilDays": m43,
+    "subscriptionUntil": m43,
+    "subscriptionUntilDays": m44,
     "suspended": MessageLookupByLibrary.simpleMessage("挂起中..."),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
     "system": MessageLookupByLibrary.simpleMessage("系统"),
@@ -1097,7 +1102,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "无需付款，无需银行卡。每人仅限试用一次。",
     ),
-    "trialFreeOffer": m44,
+    "trialFreeOffer": m45,
     "trialGranted": MessageLookupByLibrary.simpleMessage("试用已开启，可以连接了"),
     "trialMailNext": MessageLookupByLibrary.simpleMessage(
       "打开邮件中的链接并确认登录，然后返回此处开始试用。",
@@ -1108,9 +1113,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialNotVerified": MessageLookupByLibrary.simpleMessage(
       "邮箱尚未验证。请打开邮件中的链接并确认。",
     ),
-    "trialOffer": m45,
+    "trialOffer": m46,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("试用期"),
-    "trialPromo": m46,
+    "trialPromo": m47,
     "trialViaEmail": MessageLookupByLibrary.simpleMessage("使用邮箱领取"),
     "trialWaiting": MessageLookupByLibrary.simpleMessage("连接后开始试用"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
@@ -1126,7 +1131,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "此手机上还没有 Mgla 访问密钥。请添加密钥，或在浏览器中登录 mgla.app/tv。",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("新代码"),
-    "tvOrEnterCode": m47,
+    "tvOrEnterCode": m48,
     "tvScanQr": MessageLookupByLibrary.simpleMessage("用手机相机扫描二维码"),
     "tvWaiting": MessageLookupByLibrary.simpleMessage("正在等待手机确认…"),
     "txHashLabel": MessageLookupByLibrary.simpleMessage("交易哈希（0x…）"),
@@ -1152,7 +1157,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过URL获取配置文件"),
-    "urlTip": m48,
+    "urlTip": m49,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("地址"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("金额"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("网络"),
@@ -1176,7 +1181,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV配置"),
     "website": MessageLookupByLibrary.simpleMessage("官网"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("白名单模式"),
-    "yearsAgo": m49,
+    "yearsAgo": m50,
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
   };
 }

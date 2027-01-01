@@ -835,6 +835,10 @@ class _Chip extends StatelessWidget {
   }
 }
 
+/// Отказ по самому коду (истёк, уже потрачен), а не сбой связи.
+bool promoRefused(String code) =>
+    code.startsWith('promo_') || code.startsWith('discount_');
+
 /// Отказ сервера кодом -> текст на языке приложения (код один, языков четыре).
 String serverErrorText(AppLocalizations l, String code) => switch (code) {
   'price_changed' || 'bad_plan' => l.payChanged,
@@ -851,9 +855,10 @@ String serverErrorText(AppLocalizations l, String code) => switch (code) {
   'tg_off' => l.errTgOff,
   'too_many' => l.errTooMany,
   'promo_unknown' => l.promoErrUnknown,
-  'promo_used' || 'promo_used_tg' => l.promoErrUsed,
+  'promo_used' || 'promo_used_tg' || 'discount_used' => l.promoErrUsed,
   'promo_paid' => l.promoErrPaid,
-  'promo_off' || 'promo_refused' => l.promoErrOff,
+  'promo_off' || 'promo_refused' || 'discount_expired' => l.promoErrOff,
+  'discount_not_yet' => l.promoErrNotYet,
   'tv_unknown' => l.errTvUnknown,
   'tv_expired' => l.errTvExpired,
   'tv_busy' => l.errTvBusy,

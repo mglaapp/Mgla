@@ -840,6 +840,21 @@ class AppLocalizations {
     );
   }
 
+  /// `Already linked: {ways}. On another device, sign in the same way at mgla.app and your access is back.`
+  String recoverAccessLinked(Object ways) {
+    return Intl.message(
+      'Already linked: $ways. On another device, sign in the same way at mgla.app and your access is back.',
+      name: 'recoverAccessLinked',
+      desc: '',
+      args: [ways],
+    );
+  }
+
+  /// `email`
+  String get emailShort {
+    return Intl.message('email', name: 'emailShort', desc: '', args: []);
+  }
+
   /// `Link an email address`
   String get bindEmail {
     return Intl.message(
@@ -6146,6 +6161,16 @@ class AppLocalizations {
     return Intl.message(
       'This promo code is no longer valid',
       name: 'promoErrOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This promo code isn't active yet`
+  String get promoErrNotYet {
+    return Intl.message(
+      'This promo code isn\'t active yet',
+      name: 'promoErrNotYet',
       desc: '',
       args: [],
     );

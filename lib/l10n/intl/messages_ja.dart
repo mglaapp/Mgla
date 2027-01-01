@@ -103,27 +103,30 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m38(count) => "プロキシ ${count} 件";
 
-  static String m39(count) => "ルール ${count} 件";
+  static String m39(ways) =>
+      "紐づけ済み：${ways}。別の端末では、同じ方法で mgla.app にログインするとアクセスが戻ります。";
 
-  static String m40(count) => "${count} 秒";
+  static String m40(count) => "ルール ${count} 件";
 
-  static String m41(count) => "${count} 件選択中";
+  static String m41(count) => "${count} 秒";
 
-  static String m42(date) => "${date}まで";
+  static String m42(count) => "${count} 件選択中";
 
-  static String m43(days, date) => "残り${days}日 · ${date}まで";
+  static String m43(date) => "${date}まで";
 
-  static String m44(days) => "${days} 無料";
+  static String m44(days, date) => "残り${days}日 · ${date}まで";
 
-  static String m45(days, price) => "${days}・${price} ₽";
+  static String m45(days) => "${days} 無料";
 
-  static String m46(code) => "プロモコード ${code}";
+  static String m46(days, price) => "${days}・${price} ₽";
 
-  static String m47(site) => "またはスマートフォンで ${site} を開いてコードを入力してください";
+  static String m47(code) => "プロモコード ${code}";
 
-  static String m48(label) => "${label}はURLである必要があります";
+  static String m48(site) => "またはスマートフォンで ${site} を開いてコードを入力してください";
 
-  static String m49(count) => "${count} 年前";
+  static String m49(label) => "${label}はURLである必要があります";
+
+  static String m50(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -408,6 +411,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editRule": MessageLookupByLibrary.simpleMessage("ルールを編集"),
     "editSsid": MessageLookupByLibrary.simpleMessage("SSIDを編集"),
     "emailAddress": MessageLookupByLibrary.simpleMessage("メールアドレス"),
+    "emailShort": MessageLookupByLibrary.simpleMessage("メール"),
     "emptyTip": m10,
     "en": MessageLookupByLibrary.simpleMessage("英語"),
     "entries": MessageLookupByLibrary.simpleMessage(" 件"),
@@ -906,6 +910,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("適用"),
     "promoCode": MessageLookupByLibrary.simpleMessage("プロモコード"),
+    "promoErrNotYet": MessageLookupByLibrary.simpleMessage(
+      "このプロモコードはまだ有効になっていません",
+    ),
     "promoErrOff": MessageLookupByLibrary.simpleMessage("このプロモコードは無効になりました"),
     "promoErrPaid": MessageLookupByLibrary.simpleMessage(
       "プロモコードは新規ユーザー向けです。このアカウントは支払い済みです",
@@ -960,6 +967,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "quickFill": MessageLookupByLibrary.simpleMessage("クイック入力"),
     "rainbowScheme": MessageLookupByLibrary.simpleMessage("レインボー"),
     "recoverAccess": MessageLookupByLibrary.simpleMessage("アクセスを取り戻す方法"),
+    "recoverAccessLinked": m39,
     "recoverAccessTip": MessageLookupByLibrary.simpleMessage(
       "アカウントはこのアプリの中にあります。メールアドレスか Telegram を紐づけてください。そうしないと、別の端末から有料アクセスを取り戻す手段がありません。",
     ),
@@ -1122,7 +1130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("ルールセット"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("ルールターゲット"),
     "rules": MessageLookupByLibrary.simpleMessage("ルール"),
-    "rulesCount": m39,
+    "rulesCount": m40,
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
     "savedIt": MessageLookupByLibrary.simpleMessage("保存しました"),
@@ -1133,7 +1141,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m40,
+    "secondsCount": m41,
     "selectAll": MessageLookupByLibrary.simpleMessage("すべて選択"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "MATCH-TARGET を選択",
@@ -1148,7 +1156,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "selectSubRule": MessageLookupByLibrary.simpleMessage("サブルールを選択してください"),
     "selected": MessageLookupByLibrary.simpleMessage("選択済み"),
-    "selectedCountTitle": m41,
+    "selectedCountTitle": m42,
     "sendLetter": MessageLookupByLibrary.simpleMessage("メールを送信"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("自動（最速）"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("混雑中"),
@@ -1157,7 +1165,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "serverMs": MessageLookupByLibrary.simpleMessage("ms"),
     "serverNotInProfile": MessageLookupByLibrary.simpleMessage(
-      "This server isn\'t in your profile yet — update the profile and try again",
+      "このサーバーはまだプロファイルにありません。プロファイルを更新して、もう一度お試しください",
     ),
     "serverTitle": MessageLookupByLibrary.simpleMessage("サーバー"),
     "serversLoadError": MessageLookupByLibrary.simpleMessage(
@@ -1216,8 +1224,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscription": MessageLookupByLibrary.simpleMessage("サブスクリプション"),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("詳細"),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("サブスクリプション情報"),
-    "subscriptionUntil": m42,
-    "subscriptionUntilDays": m43,
+    "subscriptionUntil": m43,
+    "subscriptionUntilDays": m44,
     "suspended": MessageLookupByLibrary.simpleMessage("一時停止中..."),
     "sync": MessageLookupByLibrary.simpleMessage("同期"),
     "system": MessageLookupByLibrary.simpleMessage("システム"),
@@ -1270,7 +1278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "支払いもカードも不要です。お試しは1人1回です。",
     ),
-    "trialFreeOffer": m44,
+    "trialFreeOffer": m45,
     "trialGranted": MessageLookupByLibrary.simpleMessage("お試しが有効になりました。接続できます"),
     "trialMailNext": MessageLookupByLibrary.simpleMessage(
       "メールのリンクを開いてログインを承認し、この画面に戻って無料体験を始めてください。",
@@ -1279,9 +1287,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "先に Telegram を連携してください。お試しを1人1回にするために使います。",
     ),
     "trialNotVerified": MessageLookupByLibrary.simpleMessage("メール認証が完了していません。"),
-    "trialOffer": m45,
+    "trialOffer": m46,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("お試し期間"),
-    "trialPromo": m46,
+    "trialPromo": m47,
     "trialViaEmail": MessageLookupByLibrary.simpleMessage("メールで始める"),
     "trialWaiting": MessageLookupByLibrary.simpleMessage("接続すると無料体験が始まります"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
@@ -1299,7 +1307,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "このスマートフォンにはまだ Mgla のアクセスキーがありません。キーを追加するか、ブラウザで mgla.app/tv にログインしてください。",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("新しいコード"),
-    "tvOrEnterCode": m47,
+    "tvOrEnterCode": m48,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "スマートフォンのカメラでQRコードを読み取ってください",
     ),
@@ -1329,7 +1337,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("アップロード"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URLからプロファイルを取得します"),
-    "urlTip": m48,
+    "urlTip": m49,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("アドレス"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("金額"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("ネットワーク"),
@@ -1353,7 +1361,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV設定"),
     "website": MessageLookupByLibrary.simpleMessage("ウェブサイト"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("ホワイトリストモード"),
-    "yearsAgo": m49,
+    "yearsAgo": m50,
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
   };
 }

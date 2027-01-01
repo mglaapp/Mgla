@@ -171,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_pending, findsNothing);
       expect(find.text(l.accessPaidUntil), findsOneWidget);
-      expect(find.text('2027-02-01'), findsOneWidget);
+      expect(find.textContaining('1 февр. 2027'), findsOneWidget);
       expect(find.text(l.errNetwork), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -193,7 +193,7 @@ void main() {
       answer.complete(Result.success(_status()));
       await tester.pumpAndSettle();
       expect(_pending, findsNothing);
-      expect(find.text('2027-02-01'), findsOneWidget);
+      expect(find.textContaining('1 февр. 2027'), findsOneWidget);
     });
 
     testWidgets('ошибка после удачного ответа не стирает срок', (tester) async {
@@ -211,7 +211,7 @@ void main() {
       await tester.tap(find.byTooltip(l.sync));
       await tester.pumpAndSettle();
       expect(answers, isEmpty);
-      expect(find.text('2027-02-01'), findsOneWidget);
+      expect(find.textContaining('1 февр. 2027'), findsOneWidget);
       expect(find.text(l.errNetwork), findsOneWidget);
       expect(_pending, findsNothing);
     });
@@ -233,12 +233,12 @@ void main() {
         _profile(_other),
       ]);
       await tester.pumpAndSettle();
-      expect(find.text('2027-06-01'), findsOneWidget);
+      expect(find.textContaining('1 июн. 2027'), findsOneWidget);
 
       slow.complete(Result.success(_status()));
       await tester.pumpAndSettle();
-      expect(find.text('2027-06-01'), findsOneWidget);
-      expect(find.text('2027-02-01'), findsNothing);
+      expect(find.textContaining('1 июн. 2027'), findsOneWidget);
+      expect(find.textContaining('1 февр. 2027'), findsNothing);
     });
 
     testWidgets('ключ не найден: можно ввести другой', (tester) async {

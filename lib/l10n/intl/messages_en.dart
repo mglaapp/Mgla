@@ -116,29 +116,32 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m38(count) =>
       "${Intl.plural(count, one: '1 proxy', other: '${count} proxies')}";
 
-  static String m39(count) =>
-      "${Intl.plural(count, one: '1 rule', other: '${count} rules')}";
+  static String m39(ways) =>
+      "Already linked: ${ways}. On another device, sign in the same way at mgla.app and your access is back.";
 
   static String m40(count) =>
+      "${Intl.plural(count, one: '1 rule', other: '${count} rules')}";
+
+  static String m41(count) =>
       "${Intl.plural(count, one: '1 second', other: '${count} seconds')}";
 
-  static String m41(count) => "${count} selected";
+  static String m42(count) => "${count} selected";
 
-  static String m42(date) => "until ${date}";
+  static String m43(date) => "until ${date}";
 
-  static String m43(days, date) => "${days} d · until ${date}";
+  static String m44(days, date) => "${days} d · until ${date}";
 
-  static String m44(days) => "${days} free";
+  static String m45(days) => "${days} free";
 
-  static String m45(days, price) => "${days} for ${price} ₽";
+  static String m46(days, price) => "${days} for ${price} ₽";
 
-  static String m46(code) => "with promo code ${code}";
+  static String m47(code) => "with promo code ${code}";
 
-  static String m47(site) => "or open ${site} on the phone and enter the code";
+  static String m48(site) => "or open ${site} on the phone and enter the code";
 
-  static String m48(label) => "${label} must be a URL";
+  static String m49(label) => "${label} must be a URL";
 
-  static String m49(count) =>
+  static String m50(count) =>
       "${Intl.plural(count, one: '1 year ago', other: '${count} years ago')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -500,6 +503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editRule": MessageLookupByLibrary.simpleMessage("Edit rule"),
     "editSsid": MessageLookupByLibrary.simpleMessage("Edit SSID"),
     "emailAddress": MessageLookupByLibrary.simpleMessage("Email address"),
+    "emailShort": MessageLookupByLibrary.simpleMessage("email"),
     "emptyTip": m10,
     "en": MessageLookupByLibrary.simpleMessage("English"),
     "entries": MessageLookupByLibrary.simpleMessage(" entries"),
@@ -1087,6 +1091,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "promoApplied": m37,
     "promoApply": MessageLookupByLibrary.simpleMessage("Apply"),
     "promoCode": MessageLookupByLibrary.simpleMessage("Promo code"),
+    "promoErrNotYet": MessageLookupByLibrary.simpleMessage(
+      "This promo code isn\'t active yet",
+    ),
     "promoErrOff": MessageLookupByLibrary.simpleMessage(
       "This promo code is no longer valid",
     ),
@@ -1145,6 +1152,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "quickFill": MessageLookupByLibrary.simpleMessage("Quick fill"),
     "rainbowScheme": MessageLookupByLibrary.simpleMessage("Rainbow"),
     "recoverAccess": MessageLookupByLibrary.simpleMessage("Getting back in"),
+    "recoverAccessLinked": m39,
     "recoverAccessTip": MessageLookupByLibrary.simpleMessage(
       "The account lives in this app. Link an email address or Telegram, otherwise there is nothing to get your paid access back with from another device.",
     ),
@@ -1335,7 +1343,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleSet": MessageLookupByLibrary.simpleMessage("Rule set"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Rule target"),
     "rules": MessageLookupByLibrary.simpleMessage("Rules"),
-    "rulesCount": m39,
+    "rulesCount": m40,
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save the changes?"),
     "savedIt": MessageLookupByLibrary.simpleMessage("I have saved it"),
@@ -1348,7 +1356,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Search"),
     "seconds": MessageLookupByLibrary.simpleMessage("seconds"),
-    "secondsCount": m40,
+    "secondsCount": m41,
     "selectAll": MessageLookupByLibrary.simpleMessage("Select all"),
     "selectMatchTarget": MessageLookupByLibrary.simpleMessage(
       "Select MATCH-TARGET",
@@ -1367,7 +1375,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Please select a sub-rule",
     ),
     "selected": MessageLookupByLibrary.simpleMessage("Selected"),
-    "selectedCountTitle": m41,
+    "selectedCountTitle": m42,
     "sendLetter": MessageLookupByLibrary.simpleMessage("Send the letter"),
     "serverAuto": MessageLookupByLibrary.simpleMessage("Auto — fastest"),
     "serverBusy": MessageLookupByLibrary.simpleMessage("Busy"),
@@ -1447,8 +1455,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Subscription info",
     ),
-    "subscriptionUntil": m42,
-    "subscriptionUntilDays": m43,
+    "subscriptionUntil": m43,
+    "subscriptionUntilDays": m44,
     "suspended": MessageLookupByLibrary.simpleMessage("Suspended..."),
     "sync": MessageLookupByLibrary.simpleMessage("Sync"),
     "system": MessageLookupByLibrary.simpleMessage("System"),
@@ -1509,7 +1517,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialFreeDesc": MessageLookupByLibrary.simpleMessage(
       "No payment, no card. One trial per person.",
     ),
-    "trialFreeOffer": m44,
+    "trialFreeOffer": m45,
     "trialGranted": MessageLookupByLibrary.simpleMessage(
       "Free trial is on — you can connect",
     ),
@@ -1522,9 +1530,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "trialNotVerified": MessageLookupByLibrary.simpleMessage(
       "Email verification is still pending.",
     ),
-    "trialOffer": m45,
+    "trialOffer": m46,
     "trialPeriod": MessageLookupByLibrary.simpleMessage("Trial"),
-    "trialPromo": m46,
+    "trialPromo": m47,
     "trialViaEmail": MessageLookupByLibrary.simpleMessage("Start with email"),
     "trialWaiting": MessageLookupByLibrary.simpleMessage(
       "Trial starts when you connect",
@@ -1548,7 +1556,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "There is no Mgla access key on this phone yet. Add your key, or sign in at mgla.app/tv in the browser.",
     ),
     "tvNewCode": MessageLookupByLibrary.simpleMessage("New code"),
-    "tvOrEnterCode": m47,
+    "tvOrEnterCode": m48,
     "tvScanQr": MessageLookupByLibrary.simpleMessage(
       "Point your phone camera at the QR code",
     ),
@@ -1586,7 +1594,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "urlDesc": MessageLookupByLibrary.simpleMessage(
       "Obtain a profile from a URL",
     ),
-    "urlTip": m48,
+    "urlTip": m49,
     "usdtAddress": MessageLookupByLibrary.simpleMessage("Address"),
     "usdtAmount": MessageLookupByLibrary.simpleMessage("Amount"),
     "usdtNetwork": MessageLookupByLibrary.simpleMessage("Network"),
@@ -1614,7 +1622,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "website": MessageLookupByLibrary.simpleMessage("Website"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("Whitelist mode"),
-    "yearsAgo": m49,
+    "yearsAgo": m50,
     "zhCN": MessageLookupByLibrary.simpleMessage("Simplified Chinese"),
   };
 }
