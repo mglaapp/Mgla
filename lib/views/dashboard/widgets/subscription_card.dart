@@ -11,6 +11,26 @@ import 'package:material_ui/material_ui.dart';
 /// Сколько дней до конца срока плитка подсвечивает как «пора продлевать».
 const subscriptionWarnDays = 3;
 
+/// «29 янв.» в этом году, «29.01.2028» в другом: на узкой плитке полная дата обрезалась.
+String shortDate(BuildContext context, DateTime date) {
+  final l = MaterialLocalizations.of(context);
+  return date.year == DateTime.now().year
+      ? l.formatShortMonthDay(date)
+      : l.formatCompactDate(date);
+}
+
+bool _fits(BuildContext context, String line, TextStyle? style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: line, style: style),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final fits = painter.width <= width;
+  painter.dispose();
+  return fits;
+}
+
 /// Плитка подписки на панели: срок одной строкой и компактная «Продлить» (решение 06-10).
 ///
 /// Обычная плитка сетки ([DashboardWidget.subscription]): добавляется и убирается в режиме
@@ -258,13 +278,14 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     return status.active && days != null && days <= subscriptionWarnDays;
   }
 
-  (String, Color, Widget) _content() {
+  /// Строка плитки: варианты от длинного к короткому, её цвет и кнопка.
+  (List<String>, Color, Widget) _content() {
     final l = context.appLocalizations;
     final scheme = context.colorScheme;
     final status = _status;
     if (_loadedKey == null && _loaded) {
       return (
-        l.noAccountShort,
+        [l.noAccountShort],
         scheme.onSurfaceVariant,
         _action(
           icon: Icons.person_add_alt,
@@ -276,17 +297,17 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     if (status == null) {
       if (_loaded && _failed) {
         return (
-          l.offlineShort,
+          [l.offlineShort],
           scheme.error,
           _action(icon: Icons.refresh, tooltip: l.sync, onPressed: _load),
         );
       }
-      return ('…', scheme.onSurfaceVariant, _spinner);
+      return (const ['…'], scheme.onSurfaceVariant, _spinner);
     }
     final trial = status.trial;
     if (!status.active && trial != null) {
       return (
-        trialOfferText(context, trial),
+        [trialOfferText(context, trial)],
         scheme.primary,
         _busy
             ? _spinner
@@ -309,23 +330,24 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                 ? MglaPalette.warn
                 : null,
           );
-    if (status.trialWaiting) return (l.trialWaiting, scheme.primary, action);
+    if (status.trialWaiting) return ([l.trialWaiting], scheme.primary, action);
     final notice = visibleNotice(status);
     if (notice != null &&
         notice.kind == 'shock' &&
         notice.planButtons.isNotEmpty) {
-      return (notice.planButtons.first.text, scheme.primary, action);
+      return ([notice.planButtons.first.text], scheme.primary, action);
     }
     final expire = status.expiresAt;
     if (!status.active || expire == null) {
-      return (l.accessNotPaid, scheme.error, action);
+      return ([l.accessNotPaid], scheme.error, action);
     }
     final days = status.daysLeft;
-    final line = days == null || days < 1
-        ? l.subscriptionUntil(expire.show)
-        : l.subscriptionUntilDays('$days', expire.show);
+    final date = shortDate(context, expire);
     return (
-      line,
+      [
+        if (days != null && days >= 1) l.subscriptionUntilDays('$days', date),
+        l.subscriptionUntil(date),
+      ],
       _isSoon(status) ? MglaPalette.warn : scheme.onSurface,
       action,
     );
@@ -338,7 +360,10 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     ref.listen(profilesStateProvider, (_, next) {
       if (ourAccessKey(next) != _loadedKey) unawaited(_load());
     });
-    final (line, color, action) = _content();
+    final (lines, color, action) = _content();
+    final style = context.textTheme.titleSmall
+        ?.adjustSize(-2)
+        .copyWith(color: color, fontWeight: FontWeight.w600);
     return SizedBox(
       height: getWidgetHeight(1),
       child: CommonCard(
@@ -353,14 +378,17 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
           child: Row(
             children: [
               Expanded(
-                child: TooltipText(
-                  text: Text(
-                    line,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.titleSmall
-                        ?.adjustSize(-2)
-                        .copyWith(color: color, fontWeight: FontWeight.w600),
+                child: LayoutBuilder(
+                  builder: (context, box) => TooltipText(
+                    text: Text(
+                      lines.firstWhere(
+                        (line) => _fits(context, line, style, box.maxWidth),
+                        orElse: () => lines.last,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
                   ),
                 ),
               ),

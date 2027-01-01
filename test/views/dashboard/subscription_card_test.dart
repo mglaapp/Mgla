@@ -6,6 +6,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/widgets/subscription_card.dart';
 import 'package:fl_clash/views/subscription.dart';
 import 'package:fl_clash/views/subscription_pay.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,12 +31,13 @@ AccountStatus _status({
   List<Plan> plans = _plans,
   TrialOffer? trial,
   AccountNotice? notice,
+  DateTime? until,
 }) {
   return AccountStatus(
     key: _key,
     active: active,
     blocked: false,
-    expiresAt: active ? DateTime.utc(2026, 11, 12) : null,
+    expiresAt: active ? until ?? DateTime.utc(2026, 11, 12) : null,
     daysLeft: active ? daysLeft : null,
     usedGb: null,
     quotaGb: null,
@@ -79,6 +81,7 @@ Future<void> _pump(
   required String url,
   required _Server server,
   double width = 1000,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
@@ -96,6 +99,7 @@ Future<void> _pump(
     UncontrolledProviderScope(
       container: container,
       child: TestApp(
+        locale: locale,
         child: Scaffold(
           body: Align(
             alignment: Alignment.topLeft,
@@ -135,7 +139,7 @@ void main() {
     expect(server.asked, [_key]);
     expect(find.text(l.subscription), findsOneWidget);
     expect(
-      find.text(l.subscriptionUntilDays('20', '2026-11-12')),
+      find.text(l.subscriptionUntilDays('20', '11/12/2026')),
       findsOneWidget,
     );
     expect(find.byTooltip(l.renewSubscription), findsOneWidget);
@@ -147,10 +151,10 @@ void main() {
     final server = _Server(Result.success(_status(daysLeft: 0)));
     await _pump(tester, url: _ourUrl, server: server);
     final l = _l(tester);
-    final line = l.subscriptionUntil('2026-11-12');
+    final line = l.subscriptionUntil('11/12/2026');
 
     expect(find.text(line), findsOneWidget);
-    expect(find.text(l.subscriptionUntilDays('0', '2026-11-12')), findsNothing);
+    expect(find.text(l.subscriptionUntilDays('0', '11/12/2026')), findsNothing);
     expect(_lineColor(tester, line), MglaPalette.warn);
   });
 
@@ -176,6 +180,39 @@ void main() {
     expect(find.byTooltip(_l(tester).renewSubscription), findsOneWidget);
   });
 
+  final soon = _status(
+    daysLeft: 28,
+    until: DateTime.utc(DateTime.now().year, 1, 29),
+  );
+
+  testWidgets('дата в этом году словами', (tester) async {
+    await _pump(
+      tester,
+      url: _ourUrl,
+      server: _Server(Result.success(soon)),
+      locale: const Locale('ru'),
+    );
+    expect(find.text('28 дн. · до 29 янв.'), findsOneWidget);
+  });
+
+  testWidgets('на узкой плитке остаётся одна дата, зато целиком', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      url: _ourUrl,
+      server: _Server(Result.success(soon)),
+      width: 190,
+      locale: const Locale('ru'),
+    );
+    final short = find.text('до 29 янв.');
+    expect(short, findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: short, matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+  });
+
   testWidgets('срок кончается: строка и кнопка цвета предупреждения', (
     tester,
   ) async {
@@ -184,7 +221,7 @@ void main() {
     final l = _l(tester);
 
     expect(
-      _lineColor(tester, l.subscriptionUntilDays('2', '2026-11-12')),
+      _lineColor(tester, l.subscriptionUntilDays('2', '11/12/2026')),
       MglaPalette.warn,
     );
     final button = tester.widget<IconButton>(find.byType(IconButton));
